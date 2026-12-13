@@ -390,9 +390,10 @@ function popupHTML(c){
 }
 function initMap(){
   map = L.map("map", { zoomControl: true }).setView([37.5, 137.5], 5);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: "abcd", maxZoom: 19,
+  /* 国土地理院の淡色地図（登録やキー不要・日本語表記） */
+  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {
+    attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>',
+    minZoom: 5, maxZoom: 18,
   }).addTo(map);
   layer = L.layerGroup().addTo(map);
   $("map").addEventListener("click", e => {
@@ -414,8 +415,11 @@ function renderMarkers(res){
   });
 }
 let fitTimer;
+let lastRes = null;
 function fitMap(res){
   if (!map) return;
+  lastRes = res;
+  if (document.body.dataset.view !== "map" && window.innerWidth < 900) return; /* 隠れている間は合わせず、地図を開いたときに合わせる */
   const pts = shownRows(res).filter(r => r.c.lat != null).map(r => [r.c.lat, r.c.lng]);
   clearTimeout(fitTimer);
   fitTimer = setTimeout(() => {
@@ -448,7 +452,7 @@ function select(id, fly){
 }
 function showOnMap(id){
   if (!map) return toast("地図を表示できません");
-  setView("map");
+  setView("map", true);
   setTimeout(() => { map.invalidateSize(); select(id, true); }, 80);
 }
 function showInList(id){
@@ -507,10 +511,10 @@ function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add(
 /* =====================================================
    表示の切り替え・まとめて描画
 ===================================================== */
-function setView(v){
+function setView(v, noFit){
   document.body.dataset.view = v;
   document.querySelectorAll(".view-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
-  if (v === "map" && map) setTimeout(() => map.invalidateSize(), 30);
+  if (v === "map" && map) setTimeout(() => { map.invalidateSize(); if (lastRes && !noFit) fitMap(lastRes); }, 30);
 }
 function renderChips(){
   $("chips").innerHTML = PB_TYPES.map(t => `<button class="chip" type="button" data-type="${t}" aria-pressed="${S.types.has(t)}">${t}</button>`).join("")
