@@ -1,0 +1,246 @@
+{
+ "sample": true,
+ "note": "見本のデータです。実在の会社ではありません。",
+ "updated": "2026-12-13",
+ "contractors": [
+  {
+   "id": "c001",
+   "name": "東京パッシブ設計",
+   "pref": "東京都",
+   "address": "東京都渋谷区恵比寿南1-2-3",
+   "lat": 35.6464,
+   "lng": 139.7101,
+   "areas": [
+    "東京都",
+    "神奈川県",
+    "千葉県",
+    "埼玉県"
+   ],
+   "types": [
+    "新築",
+    "リフォーム",
+    "個人",
+    "法人"
+   ],
+   "phone": "03-0000-0001",
+   "email": "info@tokyo-passiv.example.com",
+   "website": "https://tokyo-passiv.example.com",
+   "imageUrl": "",
+   "cases": 24,
+   "comment": "都内を中心に高性能住宅への外付けブラインド施工を多数手がけています。"
+  },
+  {
+   "id": "c002",
+   "name": "世田谷ウィンドウズ",
+   "pref": "東京都",
+   "address": "東京都世田谷区三軒茶屋2-10-5",
+   "lat": 35.643,
+   "lng": 139.6716,
+   "areas": [
+    "東京都",
+    "神奈川県"
+   ],
+   "types": [
+    "リフォーム",
+    "個人"
+   ],
+   "phone": "03-0000-0002",
+   "email": "contact@setagaya-windows.example.com",
+   "website": "https://setagaya-windows.example.com",
+   "imageUrl": "",
+   "cases": 12,
+   "comment": "既存住宅へのリフォーム取付専門。狭小地の納まり検討が得意です。"
+  },
+  {
+   "id": "c003",
+   "name": "関西パッシブホームズ",
+   "pref": "大阪府",
+   "address": "大阪府大阪市北区梅田1-1-3",
+   "lat": 34.7024,
+   "lng": 135.4959,
+   "areas": [
+    "大阪府",
+    "京都府",
+    "兵庫県",
+    "奈良県",
+    "和歌山県"
+   ],
+   "types": [
+    "新築",
+    "リフォーム",
+    "法人",
+    "個人"
+   ],
+   "phone": "06-0000-0003",
+   "email": "info@kansai-passiv.example.com",
+   "website": "https://kansai-passiv.example.com",
+   "imageUrl": "",
+   "cases": 31,
+   "comment": "関西圏全域対応。工務店様との協業も歓迎します。"
+  },
+  {
+   "id": "c004",
+   "name": "なにわエクステリア",
+   "pref": "大阪府",
+   "address": "大阪府堺市堺区南瓦町3-1",
+   "lat": 34.5733,
+   "lng": 135.483,
+   "areas": [
+    "大阪府",
+    "和歌山県"
+   ],
+   "types": [
+    "リフォーム",
+    "個人"
+   ],
+   "phone": "072-0000-0004",
+   "email": "hello@naniwa-ext.example.com",
+   "website": "https://naniwa-ext.example.com",
+   "imageUrl": "",
+   "cases": 0,
+   "comment": "エクステリア全般。パッシブブラインドは2024年から取り扱い開始。"
+  },
+  {
+   "id": "c005",
+   "name": "博多ウインドウワークス",
+   "pref": "福岡県",
+   "address": "福岡県福岡市博多区博多駅前3-2-1",
+   "lat": 33.5904,
+   "lng": 130.4017,
+   "areas": [
+    "福岡県",
+    "佐賀県",
+    "熊本県",
+    "大分県"
+   ],
+   "types": [
+    "新築",
+    "リフォーム",
+    "個人"
+   ],
+   "phone": "092-0000-0005",
+   "email": "info@hakata-ww.example.com",
+   "website": "https://hakata-ww.example.com",
+   "imageUrl": "",
+   "cases": 18,
+   "comment": "九州北部の気候に合わせた遮熱設計が得意。"
+  },
+  {
+   "id": "c006",
+   "name": "札幌断熱プロジェクト",
+   "pref": "北海道",
+   "address": "北海道札幌市中央区大通西5-1",
+   "lat": 43.0618,
+   "lng": 141.353,
+   "areas": [
+    "北海道"
+   ],
+   "types": [
+    "新築",
+    "法人"
+   ],
+   "phone": "011-0000-0006",
+   "email": "contact@sapporo-dp.example.com",
+   "website": "https://sapporo-dp.example.com",
+   "imageUrl": "",
+   "cases": 9,
+   "comment": "寒冷地対応。高断熱住宅とのセット提案を得意としています。"
+  },
+  {
+   "id": "c007",
+   "name": "名古屋エコビルド",
+   "pref": "愛知県",
+   "address": "愛知県名古屋市中区栄3-15-33",
+   "lat": 35.1681,
+   "lng": 136.9088,
+   "areas": [
+    "愛知県",
+    "岐阜県",
+    "三重県"
+   ],
+   "types": [
+    "新築",
+    "リフォーム",
+    "法人",
+    "個人"
+   ],
+   "phone": "052-0000-0007",
+   "email": "info@nagoya-eco.example.com",
+   "website": "https://nagoya-eco.example.com",
+   "imageUrl": "",
+   "cases": 22,
+   "comment": "東海3県。ZEH住宅への組み込み実績多数。"
+  },
+  {
+   "id": "c008",
+   "name": "杜の都ウィンドウ",
+   "pref": "宮城県",
+   "address": "宮城県仙台市青葉区中央1-3-1",
+   "lat": 38.26,
+   "lng": 140.8826,
+   "areas": [
+    "宮城県",
+    "山形県",
+    "福島県",
+    "岩手県"
+   ],
+   "types": [
+    "リフォーム",
+    "個人"
+   ],
+   "phone": "022-0000-0008",
+   "email": "info@mori-window.example.com",
+   "website": "https://mori-window.example.com",
+   "imageUrl": "",
+   "cases": 7,
+   "comment": "東北エリア対応。既存住宅の外観を損なわない施工を心がけています。"
+  },
+  {
+   "id": "c009",
+   "name": "広島サンシェード工房",
+   "pref": "広島県",
+   "address": "広島県広島市中区紙屋町1-1-17",
+   "lat": 34.3939,
+   "lng": 132.4594,
+   "areas": [
+    "広島県",
+    "岡山県",
+    "山口県"
+   ],
+   "types": [
+    "新築",
+    "リフォーム",
+    "個人"
+   ],
+   "phone": "082-0000-0009",
+   "email": "info@hiroshima-ss.example.com",
+   "website": "https://hiroshima-ss.example.com",
+   "imageUrl": "",
+   "cases": 0,
+   "comment": "中国地方の新規取扱店。現在施工事例を順次蓄積中です。"
+  },
+  {
+   "id": "c010",
+   "name": "京都パッシブ工房",
+   "pref": "京都府",
+   "address": "京都府京都市下京区烏丸通七条下る",
+   "lat": 34.9878,
+   "lng": 135.7593,
+   "areas": [
+    "京都府",
+    "滋賀県"
+   ],
+   "types": [
+    "新築",
+    "リフォーム",
+    "個人"
+   ],
+   "phone": "075-0000-0010",
+   "email": "info@kyoto-passiv.example.com",
+   "website": "https://kyoto-passiv.example.com",
+   "imageUrl": "",
+   "cases": 11,
+   "comment": "京町家など伝統建築との調和を考慮した施工提案を行います。"
+  }
+ ]
+}
