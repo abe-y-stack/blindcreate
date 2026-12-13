@@ -2,1462 +2,645 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="全国のpassiv blind外付けブラインド施工業者をエリアから検索。">
-<title>施工業者マップ | Passiv Blind</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="外付けブラインド passiv blind の施工店を、エリアや現在地から探せます。">
+<meta name="theme-color" content="#F7F4EF">
+<title>施工店マップ | Passiv Blind</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
+<script src="data.js"></script>
 <style>
-/* ============================================================
-   Design Tokens — Luxury Warm Palette
-   ============================================================ */
-:root {
-  --cream:      #F7F4EF;
-  --cream-mid:  #EDE7DE;
-  --cream-dark: #E2DAD0;
-  --border:     #D5CEC5;
-  --text:       #1A1916;
-  --text-mid:   #56504A;
-  --text-light: #968E85;
-  --accent:     #3A3530;
-  --gold:       #A8895C;
-  --pin:        #5C3D2E;
-  --pin-sub:    #B0A898;
+:root{
+  --cream:#F7F4EF; --cream-2:#EDE7DE; --line:#DDD5CB; --line-2:#C9C0B5;
+  --text:#1A1916; --text-2:#56504A; --text-3:#8A8178;
+  --brown:#5C3D2E; --gray-pin:#A49C90;
+  --ok:#2F6B4F; --warn-bg:#FBF3E4; --warn:#8A5A12;
+  --radius:12px; --shadow:0 2px 10px rgba(40,30,20,.08);
+  --head-h:56px; --bar-h:53px;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);background:var(--cream);color:var(--text);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;font-size:16px;color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-  --font-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
-  --font-en:    "Cormorant Garamond", "Times New Roman", serif;
-  --font-sans:  -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
-  --ease:       cubic-bezier(.22,.61,.36,1);
-  --ease-out:   cubic-bezier(0,.6,.4,1);
-  --max-w:      1280px;
-}
+/* ---------- ヘッダー ---------- */
+.top{position:sticky;top:0;z-index:1000;height:var(--head-h);display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(247,244,239,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;min-width:0}
+.brand-en{font-family:"Times New Roman",serif;font-size:19px;letter-spacing:.12em;white-space:nowrap}
+.brand-ja{font-size:12px;color:var(--text-2);white-space:nowrap}
+.top-link{margin-left:auto;font-size:13px;color:var(--text-2);text-decoration:none;border:1px solid var(--line-2);border-radius:999px;padding:7px 12px;white-space:nowrap}
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--font-sans);
-  background: var(--cream);
-  color: var(--text);
-  line-height: 1.8;
-  -webkit-font-smoothing: antialiased;
-}
-img { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
-button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-input, select, textarea { font: inherit; color: inherit; }
+/* ---------- 検索エリア ---------- */
+.finder{position:relative;padding:20px 16px 14px}
+.finder-bg{position:absolute;inset:0;background:url("hero.jpg") center 35%/cover;opacity:.14;pointer-events:none}
+.finder-in{position:relative;max-width:1180px;margin:0 auto}
+.finder h1{font-size:21px;font-weight:700;margin:0 0 4px;letter-spacing:.02em}
+.finder .lead{margin:0 0 14px;font-size:13.5px;color:var(--text-2)}
+.search-box{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line-2);border-radius:var(--radius);padding:0 6px 0 12px;height:50px;box-shadow:var(--shadow)}
+.search-box:focus-within{border-color:var(--brown)}
+.search-box svg{flex:none;color:var(--text-3)}
+.search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;height:100%;-webkit-appearance:none}
+.search-box input::-webkit-search-cancel-button{display:none}
+.icon-btn{flex:none;width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--text-3)}
+.row2{display:flex;gap:8px;margin-top:10px}
+.pref-sel{position:relative;flex:1;min-width:0}
+.pref-sel select{width:100%;height:48px;appearance:none;-webkit-appearance:none;background:#fff;border:1.5px solid var(--line-2);border-radius:var(--radius);padding:0 34px 0 12px}
+.pref-sel::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.near-btn{flex:none;display:flex;align-items:center;gap:6px;height:48px;padding:0 14px;border:1.5px solid var(--brown);border-radius:var(--radius);background:var(--brown);color:#fff;font-weight:600;font-size:14px}
+.near-btn.on{background:#fff;color:var(--brown)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line-2);background:#fff;font-size:14px;color:var(--text-2)}
+.chip[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#fff}
+.chip-clear{border-style:dashed}
 
-/* ============================================================
-   左端 固定縦書き装飾
-   ============================================================ */
-.side-vert {
-  position: fixed;
-  left: 22px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 50;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  font-size: 9px;
-  letter-spacing: .28em;
-  color: var(--text-light);
-  font-family: var(--font-sans);
-  opacity: .7;
-  pointer-events: none;
-}
+/* ---------- お知らせ ---------- */
+.wrap-b{padding:0 16px}
+.banner{max-width:1180px;margin:0 auto 10px;padding:10px 14px;border-radius:10px;font-size:13.5px;line-height:1.55}
+.banner.sample{background:var(--warn-bg);color:var(--warn);border:1px solid #EAD6B0}
+.banner.err{background:#FCEDEC;color:#9B2C22;border:1px solid #F1C4BF}
 
-/* ============================================================
-   Header
-   ============================================================ */
-.site-header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 200;
-  height: 62px;
-  display: flex;
-  align-items: center;
-  transition: background .4s, border-color .4s;
-  background: transparent;
-  border-bottom: 1px solid transparent;
-}
-.site-header.scrolled {
-  background: rgba(247,244,239,.97);
-  backdrop-filter: blur(10px);
-  border-bottom-color: var(--border);
-}
-.header-inner {
-  width: 100%;
-  padding: 0 40px;
-  display: flex;
-  align-items: center;
-  gap: 0;
-}
-.header-logo {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.logo-en {
-  font-family: var(--font-en);
-  font-size: 18px;
-  font-weight: 300;
-  letter-spacing: .18em;
-  color: var(--text);
-  line-height: 1;
-}
-.logo-ja {
-  font-size: 9.5px;
-  color: var(--text-light);
-  letter-spacing: .14em;
-  line-height: 1;
-}
-.header-nav {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-}
-.header-nav a {
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--text-mid);
-  padding: 0 18px;
-  line-height: 62px;
-  transition: color .2s;
-}
-.header-nav a:hover, .header-nav a.active { color: var(--text); }
-.header-cta {
-  flex-shrink: 0;
-  font-size: 10.5px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--text);
-  padding: 8px 18px;
-  border: 1px solid var(--text);
-  transition: all .25s;
-}
-.header-cta:hover { background: var(--text); color: var(--cream); }
+/* ---------- 結果バー ---------- */
+.bar{position:sticky;top:var(--head-h);z-index:900;background:var(--cream);border-bottom:1px solid var(--line);height:var(--bar-h)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 16px;height:100%}
+.count{font-size:14px;color:var(--text-2);margin-right:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count b{font-size:18px;color:var(--text)}
+.sort{height:36px;border:1px solid var(--line-2);border-radius:8px;background:#fff;padding:0 6px;font-size:14px;max-width:120px}
+.view-tabs{display:flex;flex:none;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:#fff}
+.view-tabs button{height:36px;padding:0 12px;border:0;background:none;font-size:14px;color:var(--text-2)}
+.view-tabs button[aria-pressed="true"]{background:var(--text);color:#fff}
 
-/* ============================================================
-   Hero — Split Layout (tatsusho style)
-   ============================================================ */
-.hero-section {
-  display: grid;
-  grid-template-columns: 40% 60%;
-  height: 100vh;
-  max-height: 900px;
-  min-height: 560px;
+/* ---------- リストと地図 ---------- */
+.results{max-width:1180px;margin:0 auto}
+.list{padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.map-pane{position:relative;height:calc(100vh - var(--head-h) - var(--bar-h));height:calc(100dvh - var(--head-h) - var(--bar-h))}
+#map{position:absolute;inset:0;background:var(--cream-2)}
+body[data-view="list"] .map-pane{display:none}
+body[data-view="map"] .list,body[data-view="map"] .site-foot{display:none}
+
+@media (min-width:900px){
+  .view-tabs{display:none}
+  .results{display:grid;grid-template-columns:440px 1fr}
+  .list{height:calc(100vh - var(--head-h) - var(--bar-h));overflow-y:auto;border-right:1px solid var(--line)}
+  body[data-view] .map-pane{display:block;position:sticky;top:calc(var(--head-h) + var(--bar-h))}
+  body[data-view] .list{display:flex}
+  .finder{padding:26px 24px 16px}
+  .finder h1{font-size:24px}
+  .search-row{display:flex;gap:8px}
+  .search-row .search-box{flex:1.4}
+  .search-row .row2{flex:1;margin-top:0}
+  .chips{margin:12px 0 0;padding:0}
 }
 
-/* 左パネル */
-.hero-left {
-  background: var(--cream);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 120px 56px 80px 80px;
-  z-index: 10;
-}
-.hero-left-top {
-  position: absolute;
-  top: 32px;
-  left: 80px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.hero-brand-en {
-  font-family: var(--font-en);
-  font-size: 13px;
-  font-weight: 300;
-  letter-spacing: .32em;
-  color: var(--text-mid);
-  text-transform: uppercase;
-}
-.hero-brand-ja {
-  font-size: 9px;
-  letter-spacing: .22em;
-  color: var(--text-light);
-}
+/* ---------- カード ---------- */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow);scroll-margin-top:130px}
+.card.sel{border-color:var(--brown);box-shadow:0 0 0 2px rgba(92,61,46,.25)}
+.card-head{display:flex;align-items:flex-start;gap:8px}
+.card-name{font-size:17px;font-weight:700;margin:0;line-height:1.4;flex:1;min-width:0}
+.badge{flex:none;font-size:12px;padding:3px 8px;border-radius:999px;background:#EEF4F0;color:var(--ok);white-space:nowrap}
+.badge.none{background:var(--cream-2);color:var(--text-3)}
+.meta{margin:6px 0 0;font-size:14px;color:var(--text-2);display:flex;flex-wrap:wrap;gap:2px 10px}
+.dist{color:var(--brown);font-weight:600}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12.5px;padding:2px 8px;border-radius:6px;background:var(--cream);border:1px solid var(--line);color:var(--text-2)}
+.tag.hit{background:#F3E9E2;border-color:#E0C9BB;color:var(--brown);font-weight:600}
+.area-line{margin-top:6px;font-size:13px;color:var(--text-2)}
+.area-line b{font-weight:600;color:var(--text)}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;border:1px solid var(--line);border-radius:10px;background:var(--cream);text-decoration:none;font-size:12.5px;color:var(--text-2)}
+.act svg{color:var(--brown)}
+.act.main{background:var(--brown);border-color:var(--brown);color:#fff}
+.act.main svg{color:#fff}
+.act[aria-disabled="true"]{opacity:.4;pointer-events:none}
 
-/* 縦書き装飾（ヒーロー左端） */
-.hero-vert {
-  position: absolute;
-  top: 50%;
-  left: 32px;
-  transform: translateY(-50%);
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  font-size: 9.5px;
-  letter-spacing: .26em;
-  color: var(--text-light);
-  opacity: .6;
-}
+.empty{background:#fff;border:1px dashed var(--line-2);border-radius:var(--radius);padding:18px 16px;font-size:14px;color:var(--text-2)}
+.empty b{color:var(--text)}
+.empty .btn-line{margin-top:10px}
+.sub-head{font-size:13px;font-weight:700;color:var(--text-2);margin:6px 2px -4px}
+.btn-line{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;text-decoration:none;font-size:14px}
 
-/* キャッチコピー */
-.hero-tagline {
-  font-family: var(--font-serif);
-  font-size: clamp(28px, 3.2vw, 44px);
-  font-weight: 300;
-  line-height: 1.5;
-  letter-spacing: .06em;
-  color: var(--text);
-  margin-bottom: 24px;
-}
-.hero-lead {
-  font-size: 12px;
-  color: var(--text-mid);
-  line-height: 2.1;
-  letter-spacing: .06em;
-  margin-bottom: 40px;
-  max-width: 280px;
-}
+/* ---------- 地図 ---------- */
+.pin svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.me-dot{width:16px;height:16px;border-radius:50%;background:#2B6CB0;border:3px solid #fff;box-shadow:0 0 0 2px rgba(43,108,176,.35)}
+.leaflet-popup-content{margin:12px 14px;font-family:var(--sans);font-size:14px;line-height:1.5}
+.pop-name{font-weight:700;font-size:15px}
+.pop-addr{color:var(--text-2);font-size:13px;margin:2px 0 8px}
+.pop-btns{display:flex;gap:6px}
+.pop-btns a,.pop-btns button{flex:1;height:36px;padding:0 6px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line-2);border-radius:8px;background:#fff;text-decoration:none;font-size:13px;color:var(--text);white-space:nowrap}
+.leaflet-container .pop-btns a.main{background:var(--brown);border-color:var(--brown);color:#fff}
+.map-legend{position:absolute;left:10px;bottom:22px;z-index:500;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--text-2);display:flex;gap:12px}
+.map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 
-/* 統計（左パネル下部） */
-.hero-stats-row {
-  display: flex;
-  gap: 0;
-  border-top: 1px solid var(--border);
-  padding-top: 28px;
-  margin-top: 0;
-}
-.hero-stat-item {
-  flex: 1;
-  padding-right: 28px;
-  position: relative;
-}
-.hero-stat-item + .hero-stat-item { padding-left: 28px; }
-.hero-stat-item + .hero-stat-item::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 1px;
-  background: var(--border);
-}
-.hero-stat-num {
-  font-family: var(--font-en);
-  font-size: 30px;
-  font-weight: 300;
-  letter-spacing: .04em;
-  color: var(--text);
-  line-height: 1;
-  margin-bottom: 6px;
-}
-.hero-stat-num span { font-size: 13px; margin-left: 2px; }
-.hero-stat-label {
-  font-size: 9px;
-  letter-spacing: .2em;
-  color: var(--text-light);
-}
+/* ---------- 詳細シート ---------- */
+.sheet-bg{position:fixed;inset:0;z-index:2000;background:rgba(26,25,22,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .2s}
+.sheet-bg.open .sheet{transform:none}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:18px}}
+.grip{width:40px;height:5px;border-radius:3px;background:var(--line-2);margin:4px auto 10px}
+.sheet-head{display:flex;gap:8px;align-items:flex-start}
+.sheet-head h2{font-size:19px;margin:0;flex:1;line-height:1.4}
+.close-x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--cream);font-size:20px;line-height:1}
+.sheet-photo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:10px 0 4px;background:var(--cream-2)}
+.sheet p.comment{font-size:14.5px;color:var(--text-2);margin:10px 0}
+.info{display:grid;grid-template-columns:5.5em 1fr;gap:8px 10px;margin:12px 0;font-size:14.5px}
+.info dt{color:var(--text-3)}
+.info dd{margin:0;word-break:break-all}
+.sheet .actions{grid-template-columns:repeat(2,1fr)}
+.sheet .act{height:48px;flex-direction:row;font-size:14px;gap:6px}
+.note-s{font-size:12.5px;color:var(--text-3);margin-top:10px}
 
-/* スクロールインジケーター */
-.hero-scroll {
-  position: absolute;
-  bottom: 40px;
-  left: 80px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 9px;
-  letter-spacing: .28em;
-  text-transform: uppercase;
-  color: var(--text-light);
-  font-family: var(--font-en);
-}
-.scroll-line {
-  display: block;
-  width: 48px;
-  height: 1px;
-  background: var(--border);
-  position: relative;
-  overflow: hidden;
-}
-.scroll-line::after {
-  content: "";
-  position: absolute;
-  left: -100%;
-  top: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--text-mid);
-  animation: scrollAnim 2.4s ease-in-out infinite;
-}
-@keyframes scrollAnim {
-  0%   { left: -100%; }
-  50%  { left: 0;     }
-  100% { left: 100%;  }
-}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:3000;background:var(--text);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* 右パネル（スライドショー） */
-.hero-right {
-  position: relative;
-  overflow: hidden;
-  background: var(--cream-dark);
-}
-.hero-slide {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 0;
-  transition: opacity 1.8s ease-in-out;
-}
-.hero-slide.active { opacity: 1; animation: heroZoom 18s ease-out forwards; }
-@keyframes heroZoom { from { transform:scale(1.05) } to { transform:scale(1) } }
-
-/* スライドナンバー（右下） */
-.slide-counter {
-  position: absolute;
-  bottom: 32px;
-  right: 32px;
-  z-index: 5;
-  font-family: var(--font-en);
-  font-size: 11px;
-  letter-spacing: .12em;
-  color: rgba(255,255,255,.75);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.slide-counter-cur { font-size: 18px; font-weight: 300; color: #fff; }
-.slide-counter-line { width: 32px; height: 1px; background: rgba(255,255,255,.4); }
-
-/* ============================================================
-   Stats Band（ヒーロー下）
-   ============================================================ */
-.stats-band {
-  background: var(--cream-mid);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  padding: 32px 0;
-  display: none; /* ヒーロー左パネルに統合したので非表示 */
-}
-
-/* ============================================================
-   Section Common
-   ============================================================ */
-.section-header {
-  text-align: center;
-  margin-bottom: 52px;
-}
-.section-header-en {
-  display: block;
-  font-family: var(--font-en);
-  font-size: 13px;
-  letter-spacing: .4em;
-  color: var(--gold);
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-.section-header-ja {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: 300;
-  letter-spacing: .12em;
-  color: var(--text);
-  margin-bottom: 18px;
-}
-.section-header-rule {
-  width: 36px;
-  height: 1px;
-  background: var(--gold);
-  margin: 0 auto;
-}
-
-/* ============================================================
-   Search Section
-   ============================================================ */
-.search-section {
-  padding: 72px 0;
-  background: var(--cream);
-}
-.search-inner {
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 0 80px;
-}
-.search-frame {
-  border: 1px solid var(--border);
-  padding: 44px 56px;
-  background: #fff;
-}
-.search-frame-title {
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: .18em;
-  color: var(--text);
-  margin-bottom: 28px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.search-frame-title::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-.search-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 0;
-  border: 1px solid var(--border);
-}
-.sel-wrap { position: relative; }
-.sel-wrap select {
-  width: 100%;
-  padding: 16px 18px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  letter-spacing: .04em;
-  color: var(--text-mid);
-  outline: none;
-  appearance: none; -webkit-appearance: none;
-  cursor: pointer;
-  font-family: var(--font-sans);
-}
-.sel-wrap + .sel-wrap {
-  border-left: 1px solid var(--border);
-}
-.sel-wrap .sel-chev {
-  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-  color: var(--text-light); pointer-events: none;
-}
-.search-exec {
-  padding: 16px 36px;
-  background: var(--accent);
-  color: var(--cream);
-  font-size: 11.5px;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  font-family: var(--font-sans);
-  transition: background .2s;
-  white-space: nowrap;
-}
-.search-exec:hover { background: var(--text); }
-.search-popular {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 18px;
-  font-size: 11px;
-  letter-spacing: .06em;
-  color: var(--text-light);
-}
-.search-popular span { font-weight: 400; }
-.search-popular a { color: var(--text-mid); transition: color .18s; border-bottom: 1px solid transparent; }
-.search-popular a:hover { color: var(--text); border-bottom-color: var(--border); }
-.search-popular .sep { color: var(--border); }
-
-/* ============================================================
-   Map Section
-   ============================================================ */
-.map-section {
-  padding: 80px 0 100px;
-  background: var(--cream);
-  border-top: 1px solid var(--border);
-}
-.map-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 80px; }
-.map-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.map-search-field {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  border: 1px solid var(--border);
-  background: #fff;
-  flex: 1;
-  max-width: 400px;
-}
-.map-search-field svg { margin: 0 12px; color: var(--text-light); flex-shrink: 0; }
-.map-search-field input {
-  flex: 1; padding: 11px 0; border: none; background: transparent;
-  font-size: 13px; outline: none; letter-spacing: .04em;
-}
-.map-control-btns { display: flex; gap: 0; }
-.map-ctrl-btn {
-  padding: 11px 20px;
-  border: 1px solid var(--border);
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--text-mid);
-  background: #fff;
-  transition: all .18s;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: -1px;
-}
-.map-ctrl-btn:hover { color: var(--text); border-color: var(--text); z-index: 1; }
-.map-ctrl-btn.active { background: var(--accent); color: var(--cream); border-color: var(--accent); z-index: 1; }
-.map-ctrl-btn .cnt { font-size: 10px; opacity: .7; }
-
-/* フィルタパネル */
-.filter-panel {
-  display: none;
-  padding: 20px 24px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-top: none;
-  margin-bottom: 0;
-  gap: 36px;
-  flex-wrap: wrap;
-}
-.filter-panel.open { display: flex; }
-.filter-group { display: flex; flex-direction: column; gap: 10px; }
-.filter-label { font-size: 9.5px; letter-spacing: .24em; color: var(--text-light); text-transform: uppercase; }
-.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip {
-  padding: 5px 14px;
-  border: 1px solid var(--border);
-  font-size: 11.5px;
-  color: var(--text-mid);
-  letter-spacing: .04em;
-  background: #fff;
-  transition: all .18s; cursor: pointer;
-}
-.chip:hover { border-color: var(--text-mid); color: var(--text); }
-.chip.active { background: var(--accent); color: var(--cream); border-color: var(--accent); }
-
-/* 地図 */
-.map-wrap {
-  position: relative;
-  border: 1px solid var(--border);
-  background: var(--cream-mid);
-}
-#map { width: 100%; height: 540px; }
-.map-overlay-info {
-  position: absolute; top: 16px; left: 16px; z-index: 500;
-  background: rgba(247,244,239,.96);
-  border: 1px solid var(--border);
-  padding: 8px 14px; font-size: 11px; letter-spacing: .04em;
-  color: var(--text-mid); pointer-events: none;
-}
-.map-overlay-info strong { color: var(--text); }
-.map-legend {
-  position: absolute; bottom: 16px; left: 16px; z-index: 500;
-  background: rgba(247,244,239,.96); border: 1px solid var(--border);
-  padding: 10px 14px; font-size: 11px; color: var(--text-mid);
-  display: flex; flex-direction: column; gap: 6px;
-}
-.legend-item { display: flex; align-items: center; gap: 9px; }
-.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
-.legend-dot.pin-has { background: var(--pin); }
-.legend-dot.pin-none { background: var(--pin-sub); }
-
-/* ピン */
-.pin-marker { width: 26px; height: 34px; display: flex; align-items: flex-start; justify-content: center; filter: drop-shadow(0 3px 6px rgba(0,0,0,.18)); }
-.pin-marker svg { width: 100%; height: 100%; }
-
-/* Leaflet popup */
-.leaflet-popup-content-wrapper { border-radius: 0 !important; padding: 0 !important; box-shadow: 0 8px 40px rgba(0,0,0,.12) !important; border: 1px solid var(--border); }
-.leaflet-popup-content { margin: 0 !important; width: 300px !important; font-family: var(--font-sans) !important; }
-.leaflet-popup-tip-container { display: none; }
-.leaflet-popup-close-button { display: none !important; }
-.popup-card { overflow: hidden; }
-.popup-photo { height: 160px; background-size: cover; background-position: center; background-color: var(--cream-mid); position: relative; }
-.popup-photo-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--text-light); font-size: 10px; letter-spacing: .2em; background: var(--cream-dark); }
-.popup-badge { position: absolute; top: 12px; left: 12px; background: rgba(247,244,239,.95); color: var(--text); font-size: 9.5px; letter-spacing: .1em; padding: 3px 9px; font-weight: 400; }
-.popup-badge.none { background: rgba(176,168,152,.9); color: #fff; }
-.popup-close-btn { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; background: rgba(247,244,239,.92); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text-mid); }
-.popup-close-btn:hover { background: #fff; }
-.popup-body { padding: 16px 18px 18px; background: #fff; }
-.popup-name { font-family: var(--font-serif); font-size: 15px; font-weight: 400; letter-spacing: .06em; margin: 0 0 4px; color: var(--text); }
-.popup-addr { font-size: 11px; color: var(--text-light); margin: 0 0 12px; letter-spacing: .04em; }
-.popup-row { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--cream-mid); font-size: 11px; }
-.popup-row-label { color: var(--text-light); letter-spacing: .08em; }
-.popup-row-val { color: var(--text); font-weight: 400; }
-.popup-rating { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-top: 1px solid var(--cream-mid); font-size: 11.5px; color: var(--text-mid); }
-.rating-stars { color: var(--gold); letter-spacing: 1px; font-size: 11px; }
-.rating-num { font-weight: 600; }
-.popup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 12px; border-top: 1px solid var(--cream-mid); padding-top: 12px; }
-.popup-btn { padding: 10px; font-size: 11px; letter-spacing: .1em; text-align: center; border: 1px solid var(--border); color: var(--text-mid); background: #fff; transition: all .18s; margin-right: -1px; }
-.popup-btn:hover { background: var(--cream); color: var(--text); }
-.popup-btn.primary { background: var(--accent); color: var(--cream); border-color: var(--accent); }
-.popup-btn.primary:hover { background: var(--text); border-color: var(--text); }
-
-/* ============================================================
-   List Section
-   ============================================================ */
-.list-section {
-  padding: 88px 0 100px;
-  background: var(--cream-mid);
-  border-top: 1px solid var(--border);
-}
-.list-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 80px; }
-.list-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 44px;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.list-head-left {}
-.list-count-text {
-  font-size: 11px;
-  letter-spacing: .1em;
-  color: var(--text-light);
-  margin-top: 10px;
-}
-.sort-wrap { display: flex; gap: 0; }
-.sort-btn {
-  padding: 8px 16px;
-  border: 1px solid var(--border);
-  font-size: 10.5px;
-  letter-spacing: .12em;
-  color: var(--text-light);
-  background: #fff;
-  transition: all .18s;
-  margin-left: -1px;
-}
-.sort-btn:hover { color: var(--text); border-color: var(--text-mid); z-index: 1; }
-.sort-btn.active { background: var(--accent); color: var(--cream); border-color: var(--accent); z-index: 1; }
-
-.list-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-}
-.card {
-  background: var(--cream);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  transition: background .2s;
-}
-.card:hover { background: #fff; }
-.card-photo {
-  height: 200px;
-  background-size: cover;
-  background-position: center;
-  background-color: var(--cream-dark);
-  position: relative;
-  overflow: hidden;
-}
-.card-ph-img { width: 100%; height: 100%; background: linear-gradient(135deg, var(--cream-dark) 0%, var(--cream-mid) 100%); transition: transform .5s var(--ease); }
-.card:hover .card-ph-img { transform: scale(1.03); }
-.card-badge {
-  position: absolute; top: 12px; left: 12px;
-  background: rgba(247,244,239,.95); color: var(--text);
-  font-size: 9.5px; letter-spacing: .1em; padding: 3px 9px;
-}
-.card-badge.none { background: rgba(176,168,152,.9); color: #fff; }
-.card-body {
-  padding: 22px 24px 26px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.card-pref { font-size: 9.5px; letter-spacing: .22em; color: var(--text-light); text-transform: uppercase; }
-.card-name { font-family: var(--font-serif); font-size: 17px; font-weight: 400; letter-spacing: .06em; color: var(--text); line-height: 1.4; }
-.card-addr { font-size: 11.5px; color: var(--text-mid); letter-spacing: .04em; }
-.card-rating { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-mid); }
-.card-rating .stars { color: var(--gold); font-size: 10px; }
-.card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--cream-dark); }
-.card-tag { font-size: 9.5px; padding: 3px 9px; border: 1px solid var(--border); color: var(--text-light); letter-spacing: .08em; }
-
-.no-result {
-  padding: 72px 20px; text-align: center; color: var(--text-light);
-  background: var(--cream); grid-column: 1 / -1;
-  font-size: 14px; letter-spacing: .08em;
-}
-.area-notice {
-  margin: 0 0 24px; padding: 14px 20px;
-  border: 1px solid var(--border); border-left: 3px solid var(--gold);
-  font-size: 12.5px; color: var(--text-mid);
-}
-
-/* ============================================================
-   Footer
-   ============================================================ */
-.site-footer {
-  background: var(--accent);
-  color: rgba(247,244,239,.65);
-}
-.footer-main {
-  max-width: var(--max-w); margin: 0 auto;
-  padding: 64px 80px 52px;
-  display: grid;
-  grid-template-columns: 1.8fr 1fr 1.2fr;
-  gap: 56px;
-}
-.footer-brand-en {
-  font-family: var(--font-en);
-  font-size: 20px;
-  font-weight: 300;
-  letter-spacing: .24em;
-  color: var(--cream);
-  margin-bottom: 4px;
-}
-.footer-brand-ja {
-  font-size: 9px;
-  letter-spacing: .18em;
-  color: rgba(247,244,239,.4);
-  margin-bottom: 20px;
-}
-.footer-desc { font-size: 12px; line-height: 2.2; color: rgba(247,244,239,.5); }
-.footer-col h4 {
-  font-size: 9.5px; letter-spacing: .28em;
-  color: rgba(247,244,239,.5); text-transform: uppercase;
-  margin-bottom: 20px; padding-bottom: 12px;
-  border-bottom: 1px solid rgba(247,244,239,.12);
-}
-.footer-links { list-style: none; display: flex; flex-direction: column; gap: 11px; }
-.footer-links a { font-size: 12.5px; color: rgba(247,244,239,.5); transition: color .18s; letter-spacing: .04em; }
-.footer-links a:hover { color: var(--cream); }
-.footer-contact-list { list-style: none; display: flex; flex-direction: column; gap: 11px; }
-.footer-contact-list li { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: rgba(247,244,239,.5); }
-.footer-contact-list svg { color: rgba(247,244,239,.3); flex-shrink: 0; }
-.footer-contact-list a { color: rgba(247,244,239,.5); transition: color .18s; }
-.footer-contact-list a:hover { color: var(--cream); }
-.footer-bottom {
-  border-top: 1px solid rgba(247,244,239,.1);
-}
-.footer-bottom-inner {
-  max-width: var(--max-w); margin: 0 auto; padding: 20px 80px;
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 10.5px; color: rgba(247,244,239,.28); letter-spacing: .06em;
-}
-.footer-legal { display: flex; gap: 24px; }
-.footer-legal a { color: rgba(247,244,239,.28); transition: color .18s; }
-.footer-legal a:hover { color: rgba(247,244,239,.55); }
-
-/* ============================================================
-   Modals
-   ============================================================ */
-.modal-backdrop {
-  position: fixed; inset: 0; background: rgba(26,25,22,.55);
-  backdrop-filter: blur(4px); z-index: 1000;
-  display: none; align-items: center; justify-content: center;
-  padding: 20px; overflow-y: auto;
-}
-.modal-backdrop.open { display: flex; animation: fadeIn .2s; }
-@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
-@keyframes slideUp { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
-.modal {
-  background: var(--cream); width: 100%; max-width: 600px; max-height: 92vh;
-  overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.18);
-  animation: slideUp .28s var(--ease);
-}
-.modal-lg { max-width: 840px; }
-.modal-head {
-  padding: 24px 32px 20px; border-bottom: 1px solid var(--border);
-  display: flex; justify-content: space-between; align-items: flex-start;
-  position: sticky; top: 0; background: var(--cream); z-index: 1;
-}
-.modal-head h3 { font-family: var(--font-serif); font-size: 18px; font-weight: 400; letter-spacing: .1em; }
-.modal-pref { font-size: 10px; color: var(--text-light); letter-spacing: .14em; margin: 0 0 4px; text-transform: uppercase; }
-.modal-close {
-  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
-  font-size: 20px; color: var(--text-light); transition: color .18s;
-}
-.modal-close:hover { color: var(--text); }
-.modal-body { padding: 24px 32px 32px; }
-.detail-photo { height: 260px; background-size: cover; background-position: center; margin: -24px -32px 20px; background-color: var(--cream-dark); }
-.detail-photo-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--text-light); letter-spacing: .2em; font-size: 11px; background: var(--cream-dark); }
-.detail-info-grid { display: grid; grid-template-columns: 90px 1fr; gap: 8px 20px; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 20px; font-size: 13px; }
-.detail-info-grid dt { color: var(--text-light); font-size: 10px; letter-spacing: .14em; padding-top: 2px; text-transform: uppercase; }
-.detail-info-grid dd { margin: 0; color: var(--text); }
-.detail-cases h4 { font-family: var(--font-serif); font-size: 14px; font-weight: 400; letter-spacing: .1em; margin: 0 0 10px; }
-.case-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
-.case-thumb.placeholder { aspect-ratio: 1; background: var(--cream-dark); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-light); font-size: 9.5px; }
-.review-list { display: flex; flex-direction: column; gap: 0; margin-top: 10px; }
-.review-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
-.review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-.review-author { font-size: 12.5px; font-weight: 600; }
-.review-date { font-size: 10.5px; color: var(--text-light); }
-.review-stars { color: var(--gold); font-size: 11px; letter-spacing: 1px; }
-.review-body { font-size: 12.5px; color: var(--text-mid); line-height: 1.9; margin: 0; }
-.review-form { margin-top: 14px; padding: 16px; background: #fff; border: 1px solid var(--border); }
-.star-input { display: flex; gap: 2px; margin: 5px 0 9px; }
-.star-input button { font-size: 20px; color: var(--border); line-height: 1; }
-.star-input:hover button { color: var(--gold); }
-.star-input:hover button:hover ~ button { color: var(--border); }
-.star-input:not(:hover) button.active { color: var(--gold); }
-.form-grid { display: grid; gap: 16px; }
-.form-row { display: grid; gap: 5px; }
-.form-row label { font-size: 10.5px; letter-spacing: .14em; color: var(--text-light); text-transform: uppercase; }
-.form-row label .req { color: var(--pin); margin-left: 2px; }
-.form-row input, .form-row select, .form-row textarea { padding: 11px 14px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; outline: none; transition: border-color .2s; width: 100%; }
-.form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--accent); }
-.form-row textarea { resize: vertical; min-height: 72px; }
-.form-row .hint { font-size: 11px; color: var(--text-light); line-height: 1.7; }
-.form-checks { display: flex; flex-wrap: wrap; gap: 6px; }
-.form-check { display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; border: 1px solid var(--border); font-size: 12.5px; cursor: pointer; transition: all .18s; }
-.form-check input { display: none; }
-.form-check:has(input:checked) { background: var(--accent); color: var(--cream); border-color: var(--accent); }
-.form-footer { margin-top: 22px; display: flex; gap: 0; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 20px; }
-.form-footer .btn { padding: 12px 28px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
-.form-footer .btn + .btn { margin-left: -1px; }
-.form-msg { padding: 12px 16px; font-size: 13px; margin-bottom: 16px; display: none; border: 1px solid; }
-.form-msg.ok { background: #F0F8F0; color: #2A5E2A; border-color: #B8D8B8; display: block; }
-.form-msg.ng { background: #FDF0F0; color: #8B1F1F; border-color: #E8B8B8; display: block; }
-.spinner { width: 13px; height: 13px; border: 1.5px solid rgba(247,244,239,.3); border-top-color: var(--cream); border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; vertical-align: middle; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ============================================================
-   Responsive
-   ============================================================ */
-@media (max-width: 1100px) {
-  .hero-left { padding: 100px 40px 60px 60px; }
-  .hero-left-top { left: 60px; }
-  .hero-vert { left: 24px; }
-  .hero-scroll { left: 60px; }
-  .search-inner, .map-inner, .list-inner { padding: 0 40px; }
-  .footer-main { grid-template-columns: 1fr 1fr; gap: 36px; padding: 48px 40px 36px; }
-  .footer-bottom-inner { padding: 18px 40px; }
-}
-@media (max-width: 800px) {
-  .hero-section { grid-template-columns: 1fr; height: auto; max-height: none; }
-  .hero-left { padding: 100px 32px 48px; min-height: 420px; }
-  .hero-left-top { left: 32px; }
-  .hero-vert { display: none; }
-  .hero-scroll { left: 32px; }
-  .hero-right { height: 55vw; min-height: 260px; }
-  .site-header { background: rgba(247,244,239,.97); border-bottom-color: var(--border); }
-  .header-nav { display: none; }
-  .side-vert { display: none; }
-  .search-inner, .map-inner, .list-inner { padding: 0 24px; }
-  .search-frame { padding: 28px 24px; }
-  .search-row { grid-template-columns: 1fr; border: none; gap: 0; }
-  .sel-wrap select { border: 1px solid var(--border); padding: 14px 16px; margin-bottom: -1px; }
-  .sel-wrap + .sel-wrap { border-left: none; }
-  .search-exec { padding: 14px; width: 100%; justify-content: center; }
-  .footer-main { grid-template-columns: 1fr; gap: 28px; padding: 40px 24px 28px; }
-  .footer-bottom-inner { padding: 16px 24px; flex-direction: column; text-align: center; gap: 6px; }
-  .hero-stats-row { flex-direction: column; gap: 16px; }
-  .hero-stat-item + .hero-stat-item::before { display: none; }
-  .hero-stat-item + .hero-stat-item { padding-left: 0; padding-top: 16px; border-top: 1px solid var(--border); }
-  .list-grid { grid-template-columns: 1fr 1fr; }
-  .section-header-ja { font-size: 22px; }
-}
-@media (max-width: 520px) {
-  .list-grid { grid-template-columns: 1fr; }
-  .modal-head { padding: 18px 20px 15px; }
-  .modal-body { padding: 18px 20px 24px; }
-  .detail-photo { height: 200px; margin: -18px -20px 16px; }
-}
+.site-foot{max-width:1180px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom));font-size:13px;color:var(--text-3)}
+.site-foot a{color:var(--text-2)}
+.loading{padding:30px 16px;text-align:center;color:var(--text-3)}
 </style>
 </head>
-<body>
+<body data-view="list">
 
-<!-- 縦書きサイドテキスト -->
-<div class="side-vert">外付けブラインド 施工業者マップ</div>
-
-<!-- ============================================================
-   Header
-   ============================================================ -->
-<header class="site-header" id="siteHeader">
-  <div class="header-inner">
-    <a href="#" class="header-logo">
-      <span class="logo-en">Passiv Blind</span>
-      <span class="logo-ja">施工業者マップ</span>
-    </a>
-    <nav class="header-nav">
-      <a href="#" class="active">Home</a>
-      <a href="#map-section">Search</a>
-      <a href="#list-section">Works</a>
-    </nav>
-    <button class="header-cta" onclick="openRegisterModal()">Register</button>
-  </div>
+<header class="top">
+  <a class="brand" href="./">
+    <span class="brand-en">Passiv Blind</span>
+    <span class="brand-ja">施工店マップ</span>
+  </a>
+  <a class="top-link" id="listingLink" href="#">掲載のご依頼</a>
 </header>
 
-<!-- ============================================================
-   Hero — Split Layout
-   ============================================================ -->
-<section class="hero-section" id="hero">
-
-  <!-- 左パネル（クリーム） -->
-  <div class="hero-left">
-    <!-- ブランド名（上部） -->
-    <div class="hero-left-top">
-      <span class="hero-brand-en">Passiv Blind</span>
-      <span class="hero-brand-ja">外付けブラインド 施工業者マップ</span>
-    </div>
-
-    <!-- 縦書き装飾 -->
-    <div class="hero-vert">外付けブラインド施工</div>
-
-    <!-- キャッチコピー -->
-    <h1 class="hero-tagline">理想のブラインドを、<br>信頼できるプロと。</h1>
-    <p class="hero-lead">
-      全国のブラインド施工業者を掲載。<br>
-      比較・見積もりで、安心・納得の<br>業者選びをサポートします。
-    </p>
-
-    <!-- 統計 -->
-    <div class="hero-stats-row">
-      <div class="hero-stat-item">
-        <div class="hero-stat-num" id="stat-total">—</div>
-        <div class="hero-stat-label">登録業者数</div>
-      </div>
-      <div class="hero-stat-item">
-        <div class="hero-stat-num" id="stat-prefs">—</div>
-        <div class="hero-stat-label">対応都道府県</div>
-      </div>
-      <div class="hero-stat-item">
-        <div class="hero-stat-num" id="stat-cases">—</div>
-        <div class="hero-stat-label">施工実績</div>
-      </div>
-    </div>
-
-    <!-- スクロールインジケーター -->
-    <div class="hero-scroll">
-      <span class="scroll-line"></span>
-      scroll
-    </div>
-  </div>
-
-  <!-- 右パネル（写真スライドショー） -->
-  <div class="hero-right" id="heroSlides"></div>
-
-</section>
-
-<!-- ============================================================
-   Search Section
-   ============================================================ -->
-<section class="search-section" id="search-section">
-  <div class="search-inner">
-    <div class="search-frame">
-      <div class="search-frame-title">業者を探す</div>
-      <div class="search-row">
-        <div class="sel-wrap">
-          <select id="filterPref">
-            <option value="">都道府県を選択</option>
-          </select>
-          <svg class="sel-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-        <div class="sel-wrap">
-          <select id="filterType">
-            <option value="">対応内容を選択</option>
-            <option value="新築">新築</option>
-            <option value="リフォーム">リフォーム</option>
-            <option value="法人">法人</option>
-            <option value="個人">個人</option>
-          </select>
-          <svg class="sel-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-        <button class="search-exec" onclick="applyFilters()">Search</button>
-      </div>
-      <div class="search-popular">
-        <span>Popular :</span>
-        <a href="#" onclick="quickSearch('東京都');return false;">東京都</a>
-        <span class="sep">/</span>
-        <a href="#" onclick="quickSearch('神奈川県');return false;">神奈川県</a>
-        <span class="sep">/</span>
-        <a href="#" onclick="quickSearch('大阪府');return false;">大阪府</a>
-        <span class="sep">/</span>
-        <a href="#" onclick="quickSearch('愛知県');return false;">愛知県</a>
-        <span class="sep">/</span>
-        <a href="#" onclick="quickSearch('福岡県');return false;">福岡県</a>
-        <span class="sep">/</span>
-        <a href="#" onclick="quickSearch('北海道');return false;">北海道</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-   Map Section
-   ============================================================ -->
-<section class="map-section" id="map-section">
-  <div class="map-inner">
-    <div class="section-header">
-      <span class="section-header-en">Area Search</span>
-      <div class="section-header-ja">エリアから業者を探す</div>
-      <div class="section-header-rule"></div>
-    </div>
-
-    <div class="map-controls">
-      <div class="map-search-field">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="searchInput" placeholder="会社名・エリア名で検索">
-      </div>
-      <div class="map-control-btns">
-        <button class="map-ctrl-btn" id="toggleFilter">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-          Filter <span class="cnt" id="activeFilterCount" style="display:none">0</span>
+<section class="finder">
+  <div class="finder-bg" aria-hidden="true"></div>
+  <div class="finder-in">
+    <h1>外付けブラインドの施工店をさがす</h1>
+    <p class="lead">工事をする場所の都道府県を選ぶか、現在地から近い順に探せます。</p>
+    <div class="search-row">
+      <label class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+        <span class="sr">キーワード</span>
+        <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="会社名・市区町村で検索">
+        <button class="icon-btn" id="qClear" type="button" aria-label="キーワードを消す" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
         </button>
-        <button class="map-ctrl-btn" onclick="resetView()">全体表示</button>
+      </label>
+      <div class="row2">
+        <label class="pref-sel"><span class="sr">都道府県</span><select id="pref"><option value="">都道府県（全国）</option></select></label>
+        <button class="near-btn" id="nearBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+          <span id="nearLbl">現在地</span>
+        </button>
       </div>
     </div>
-
-    <div class="filter-panel" id="filterPanel">
-      <div class="filter-group">
-        <span class="filter-label">対応内容</span>
-        <div class="filter-chips" id="typeChips">
-          <button class="chip" data-type="新築">新築</button>
-          <button class="chip" data-type="リフォーム">リフォーム</button>
-          <button class="chip" data-type="法人">法人</button>
-          <button class="chip" data-type="個人">個人</button>
-        </div>
-      </div>
-      <div class="filter-group">
-        <span class="filter-label">施工実績</span>
-        <div class="filter-chips" id="statusChips">
-          <button class="chip" data-status="has">実績あり</button>
-          <button class="chip" data-status="none">未登録</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="map-wrap">
-      <div id="map"></div>
-      <div class="map-overlay-info">
-        <strong id="visibleCount">—</strong> 件 / 全 <span id="totalCount">—</span> 件を表示中
-      </div>
-      <div class="map-legend">
-        <div class="legend-item"><span class="legend-dot pin-has"></span>施工実績あり</div>
-        <div class="legend-item"><span class="legend-dot pin-none"></span>未登録</div>
-      </div>
-    </div>
+    <div class="chips" id="chips" role="group" aria-label="絞り込み"></div>
   </div>
 </section>
 
-<!-- ============================================================
-   List Section
-   ============================================================ -->
-<section class="list-section" id="list-section">
-  <div class="list-inner">
-    <div class="section-header">
-      <span class="section-header-en">Contractors</span>
-      <div class="section-header-ja">施工業者一覧</div>
-      <div class="section-header-rule"></div>
-    </div>
-    <div class="list-head">
-      <div class="list-head-left">
-        <div class="list-count-text"><span id="listCount">—</span> 件が該当しました</div>
-      </div>
-      <div class="sort-wrap">
-        <button class="sort-btn active" data-sort="name">名前順</button>
-        <button class="sort-btn" data-sort="rating">評価順</button>
-        <button class="sort-btn" data-sort="cases">実績数順</button>
-      </div>
-    </div>
-    <div id="areaNotice"></div>
-    <div class="list-grid" id="listGrid"></div>
-  </div>
-</section>
+<div class="wrap-b"><div id="notice"></div></div>
 
-<!-- ============================================================
-   Footer
-   ============================================================ -->
-<footer class="site-footer">
-  <div class="footer-main">
-    <div>
-      <div class="footer-brand-en">Passiv Blind</div>
-      <div class="footer-brand-ja">施工業者マップ</div>
-      <div class="footer-desc">外付けブラインド passiv blind の全国施工業者マップ。エリアから最適な業者を見つけてください。</div>
-    </div>
-    <div class="footer-col">
-      <h4>Navigation</h4>
-      <ul class="footer-links">
-        <li><a href="#">Home</a></li>
-        <li><a href="#map-section">Area Search</a></li>
-        <li><a href="#list-section">Contractors</a></li>
-        <li><a href="#" onclick="event.preventDefault();openRegisterModal()">Register</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Contact</h4>
-      <ul class="footer-contact-list">
-        <li>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          <a href="mailto:air-labo@ok-depot.jp">air-labo@ok-depot.jp</a>
-        </li>
-        <li>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <a href="https://passiv-blind.jp" target="_blank" rel="noopener">passiv-blind.jp</a>
-        </li>
-      </ul>
+<div class="bar">
+  <div class="bar-in">
+    <div class="count" id="count" aria-live="polite">読み込み中…</div>
+    <label class="sr" for="sort">並べ替え</label>
+    <select class="sort" id="sort">
+      <option value="auto">おすすめ順</option>
+      <option value="near">近い順</option>
+      <option value="cases">実績が多い順</option>
+      <option value="name">名前順</option>
+    </select>
+    <div class="view-tabs" role="group" aria-label="表示">
+      <button type="button" data-view="list" aria-pressed="true">リスト</button>
+      <button type="button" data-view="map" aria-pressed="false">地図</button>
     </div>
   </div>
-  <div class="footer-bottom">
-    <div class="footer-bottom-inner">
-      <span>© 2026 Passiv Blind Map. All rights reserved.</span>
-      <div class="footer-legal">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms</a>
-      </div>
-    </div>
+</div>
+
+<main class="results">
+  <div class="list" id="list"><div class="loading">施工店を読み込んでいます…</div></div>
+  <div class="map-pane">
+    <div id="map" aria-label="施工店の地図"></div>
+    <div class="map-legend"><span><i style="background:var(--brown)"></i>施工実績あり</span><span><i style="background:var(--gray-pin)"></i>実績未登録</span></div>
   </div>
+</main>
+
+<footer class="site-foot">
+  施工店のご紹介・掲載のご相談：<a id="footMail" href="#"></a><br>
+  <a href="https://passiv-blind.jp" target="_blank" rel="noopener">passiv-blind.jp</a>
+  <div id="updated"></div>
 </footer>
 
-<!-- ============================================================
-   Modals
-   ============================================================ -->
-<div class="modal-backdrop" id="registerModal">
-  <div class="modal">
-    <div class="modal-head">
-      <div><h3>業者登録</h3></div>
-      <button class="modal-close" onclick="closeModal('registerModal')">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-msg" id="registerMsg"></div>
-      <form id="registerForm" class="form-grid" onsubmit="return false;">
-        <div class="form-row"><label>会社名 <span class="req">*</span></label><input type="text" name="name" required placeholder="株式会社 ○○施工"></div>
-        <div class="form-row">
-          <label>会社・施工写真 URL</label>
-          <input type="url" name="imageUrl" placeholder="https://example.com/photo.jpg">
-          <div class="hint">会社サイトや施工写真の直接URLを入力するとカードに写真が表示されます。</div>
-        </div>
-        <div class="form-row">
-          <label>住所 <span class="req">*</span></label>
-          <input type="text" name="address" required placeholder="例: 東京都江東区森下1丁目9番9">
-          <div class="hint">住所から緯度経度を自動取得します。</div>
-        </div>
-        <div class="form-row"><label>対応エリア（カンマ区切り） <span class="req">*</span></label><input type="text" name="areas" required placeholder="例: 東京都, 神奈川県"></div>
-        <div class="form-row">
-          <label>対応内容</label>
-          <div class="form-checks">
-            <label class="form-check"><input type="checkbox" name="types" value="新築">新築</label>
-            <label class="form-check"><input type="checkbox" name="types" value="リフォーム">リフォーム</label>
-            <label class="form-check"><input type="checkbox" name="types" value="法人">法人</label>
-            <label class="form-check"><input type="checkbox" name="types" value="個人">個人</label>
-          </div>
-        </div>
-        <div class="form-row"><label>電話番号</label><input type="tel" name="phone" placeholder="03-0000-0000"></div>
-        <div class="form-row"><label>Webサイト</label><input type="url" name="website" placeholder="https://example.com"></div>
-        <div class="form-row"><label>メール</label><input type="email" name="email" placeholder="info@example.com"></div>
-        <div class="form-row"><label>コメント</label><textarea name="comment" placeholder="施工実績や得意領域など"></textarea></div>
-        <div class="form-row"><label><input type="checkbox" name="hasCases" style="width:auto;margin-right:6px">施工実績あり</label></div>
-        <div class="form-footer">
-          <button class="btn" style="border:1px solid var(--border);padding:12px 28px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-mid);" onclick="closeModal('registerModal')">Cancel</button>
-          <button class="btn" id="registerSubmit" onclick="submitRegister()" style="background:var(--accent);color:var(--cream);padding:12px 28px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-left:-1px;">Submit</button>
-        </div>
-      </form>
-    </div>
+<div class="sheet-bg" id="sheetBg" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+    <div class="grip"></div>
+    <div id="sheetBody"></div>
   </div>
 </div>
-
-<div class="modal-backdrop" id="detailModal">
-  <div class="modal modal-lg">
-    <div class="modal-head">
-      <div><p class="modal-pref" id="detailPref"></p><h3 id="detailName"></h3></div>
-      <button class="modal-close" onclick="closeModal('detailModal')">×</button>
-    </div>
-    <div class="modal-body" id="detailBody"></div>
-  </div>
-</div>
-
+<div class="toast" id="toast"></div>
 
 <script>
 /* =====================================================
-   Data
+   状態
 ===================================================== */
-const SEED_DATA = [
-  { id:"c001",name:"東京パッシブ設計",pref:"東京都",address:"東京都渋谷区恵比寿南1-2-3",lat:35.6464,lng:139.7101,areas:["東京都","神奈川県","千葉県","埼玉県"],types:["新築","リフォーム","個人","法人"],phone:"03-1234-5678",email:"info@tokyo-passiv.example.com",website:"https://tokyo-passiv.example.com",imageUrl:"https://picsum.photos/seed/int10/600/380",hasCases:true,comment:"都内を中心に高性能住宅への外付けブラインド施工を多数手がけています。",cases:24,rating:4.8,reviewCount:32,reviews:[{author:"Y.K.",date:"2026-02-14",stars:5,body:"南面の熱対策で設置。夏のエアコン効率が明らかに変わりました。"},{author:"建築士 M",date:"2026-01-08",stars:5,body:"外壁納まりの相談から丁寧に対応いただけました。"}]},
-  { id:"c002",name:"世田谷ウィンドウズ",pref:"東京都",address:"東京都世田谷区三軒茶屋2-10-5",lat:35.6430,lng:139.6716,areas:["東京都","神奈川県"],types:["リフォーム","個人"],phone:"03-5432-1098",email:"contact@setagaya-windows.example.com",website:"https://setagaya-windows.example.com",imageUrl:"https://picsum.photos/seed/int20/600/380",hasCases:true,comment:"既存住宅へのリフォーム取付専門。狭小地の納まり検討が得意です。",cases:12,rating:4.6,reviewCount:18,reviews:[{author:"T.M.",date:"2026-03-02",stars:5,body:"狭い外壁面でも美しく納めていただきました。"}]},
-  { id:"c003",name:"関西パッシブホームズ",pref:"大阪府",address:"大阪府大阪市北区梅田1-1-3",lat:34.7024,lng:135.4959,areas:["大阪府","京都府","兵庫県","奈良県","和歌山県"],types:["新築","リフォーム","法人","個人"],phone:"06-6123-4567",email:"info@kansai-passiv.example.com",website:"https://kansai-passiv.example.com",imageUrl:"https://picsum.photos/seed/int30/600/380",hasCases:true,comment:"関西圏全域対応。工務店様との協業も歓迎します。",cases:31,rating:4.7,reviewCount:27,reviews:[{author:"H.S.",date:"2026-02-20",stars:5,body:"新築プランに組み込んでいただき、南面の遮熱が快適です。"}]},
-  { id:"c004",name:"なにわエクステリア",pref:"大阪府",address:"大阪府堺市堺区南瓦町3-1",lat:34.5733,lng:135.4830,areas:["大阪府","和歌山県"],types:["リフォーム","個人"],phone:"072-234-5678",email:"hello@naniwa-ext.example.com",website:"https://naniwa-ext.example.com",imageUrl:"https://picsum.photos/seed/int40/600/380",hasCases:false,comment:"エクステリア全般。パッシブブラインドは2024年から取り扱い開始。",cases:0,rating:0,reviewCount:0,reviews:[]},
-  { id:"c005",name:"博多ウインドウワークス",pref:"福岡県",address:"福岡県福岡市博多区博多駅前3-2-1",lat:33.5904,lng:130.4017,areas:["福岡県","佐賀県","熊本県","大分県"],types:["新築","リフォーム","個人"],phone:"092-555-1234",email:"info@hakata-ww.example.com",website:"https://hakata-ww.example.com",imageUrl:"https://picsum.photos/seed/int50/600/380",hasCases:true,comment:"九州北部の気候に合わせた遮熱設計が得意。",cases:18,rating:4.9,reviewCount:21,reviews:[{author:"F.N.",date:"2026-03-11",stars:5,body:"西日対策に設置。エアコン負荷が明らかに減りました。"}]},
-  { id:"c006",name:"札幌断熱プロジェクト",pref:"北海道",address:"北海道札幌市中央区大通西5-1",lat:43.0618,lng:141.3530,areas:["北海道"],types:["新築","法人"],phone:"011-222-3344",email:"contact@sapporo-dp.example.com",website:"https://sapporo-dp.example.com",imageUrl:"https://picsum.photos/seed/int60/600/380",hasCases:true,comment:"寒冷地対応。高断熱住宅とのセット提案を得意としています。",cases:9,rating:4.5,reviewCount:8,reviews:[]},
-  { id:"c007",name:"名古屋エコビルド",pref:"愛知県",address:"愛知県名古屋市中区栄3-15-33",lat:35.1681,lng:136.9088,areas:["愛知県","岐阜県","三重県"],types:["新築","リフォーム","法人","個人"],phone:"052-876-5432",email:"info@nagoya-eco.example.com",website:"https://nagoya-eco.example.com",imageUrl:"https://picsum.photos/seed/int70/600/380",hasCases:true,comment:"東海3県。ZEH住宅への組み込み実績多数。",cases:22,rating:4.7,reviewCount:19,reviews:[{author:"I.K.",date:"2026-01-25",stars:5,body:"ZEHの計算と合わせて提案いただけました。"}]},
-  { id:"c008",name:"杜の都ウィンドウ",pref:"宮城県",address:"宮城県仙台市青葉区中央1-3-1",lat:38.2600,lng:140.8826,areas:["宮城県","山形県","福島県","岩手県"],types:["リフォーム","個人"],phone:"022-123-4567",email:"info@mori-window.example.com",website:"https://mori-window.example.com",imageUrl:"https://picsum.photos/seed/int80/600/380",hasCases:true,comment:"東北エリア対応。既存住宅の外観を損なわない施工を心がけています。",cases:7,rating:4.4,reviewCount:6,reviews:[]},
-  { id:"c009",name:"広島サンシェード工房",pref:"広島県",address:"広島県広島市中区紙屋町1-1-17",lat:34.3939,lng:132.4594,areas:["広島県","岡山県","山口県"],types:["新築","リフォーム","個人"],phone:"082-333-4444",email:"info@hiroshima-ss.example.com",website:"https://hiroshima-ss.example.com",imageUrl:"https://picsum.photos/seed/int90/600/380",hasCases:false,comment:"中国地方の新規取扱店。現在施工事例を順次蓄積中です。",cases:0,rating:0,reviewCount:0,reviews:[]},
-  { id:"c010",name:"京都パッシブ工房",pref:"京都府",address:"京都府京都市下京区烏丸通七条下る",lat:34.9878,lng:135.7593,areas:["京都府","滋賀県"],types:["新築","リフォーム","個人"],phone:"075-987-6543",email:"info@kyoto-passiv.example.com",website:"https://kyoto-passiv.example.com",imageUrl:"https://picsum.photos/seed/int100/600/380",hasCases:true,comment:"京町家など伝統建築との調和を考慮した施工提案を行います。",cases:11,rating:4.9,reviewCount:14,reviews:[{author:"O.Y.",date:"2026-02-03",stars:5,body:"町家の趣を損なわず設置いただけました。"}]}
-];
-
-const STORE_KEY = "passiv_blind_contractors_v2";
-function loadData(){try{const r=localStorage.getItem(STORE_KEY);if(!r){localStorage.setItem(STORE_KEY,JSON.stringify(SEED_DATA));return JSON.parse(JSON.stringify(SEED_DATA));}return JSON.parse(r);}catch(e){return JSON.parse(JSON.stringify(SEED_DATA));}}
-function saveData(d){localStorage.setItem(STORE_KEY,JSON.stringify(d));}
-let contractors = loadData();
-const state = { search:"", pref:"", types:new Set(), status:"", sort:"name" };
-
-/* 地図 */
-const map = L.map("map",{scrollWheelZoom:true,zoomControl:true}).setView([37.5,137.5],5);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',subdomains:"abcd",maxZoom:19}).addTo(map);
-function pinSVG(c){return`<svg viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg"><path d="M14 35 C14 35 26 22 26 14 A12 12 0 0 0 2 14 C2 22 14 35 14 35 Z" fill="${c}" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"/><circle cx="14" cy="14" r="4" fill="rgba(255,255,255,0.95)"/></svg>`;}
-function buildIcon(h){return L.divIcon({className:"pin-marker",html:pinSVG(h?"#5C3D2E":"#B0A898"),iconSize:[28,36],iconAnchor:[14,35],popupAnchor:[0,-33]});}
-let markerLayer = L.layerGroup().addTo(map);
-
-function renderMarkers(list){
-  markerLayer.clearLayers();
-  list.forEach(c=>{
-    const m=L.marker([c.lat,c.lng],{icon:buildIcon(c.hasCases)});
-    m.bindPopup(buildPopupHTML(c),{maxWidth:320,minWidth:310});
-    m.on("popupopen",()=>bindPopupActions(c.id));
-    m.addTo(markerLayer);
-  });
-}
-function buildPopupHTML(c){
-  const badge=c.hasCases?`<span class="popup-badge">施工実績あり</span>`:`<span class="popup-badge none">未登録</span>`;
-  const rating=c.rating>0?`<div class="popup-rating"><span class="rating-stars">${"★".repeat(Math.round(c.rating))}${"☆".repeat(5-Math.round(c.rating))}</span><span class="rating-num">${c.rating.toFixed(1)}</span><span class="rating-count">(${c.reviewCount}件)</span></div>`:"";
-  const photoStyle=c.imageUrl?`background-image:url(${JSON.stringify(c.imageUrl)});background-size:cover;background-position:center;`:"";
-  const photoInner=c.imageUrl?"":'<div class="popup-photo-placeholder">Passiv Blind</div>';
-  return`<div class="popup-card"><div class="popup-photo" style="${photoStyle}">${photoInner}${badge}<button class="popup-close" onclick="this.closest('.leaflet-popup').querySelector('.leaflet-popup-close-button')?.click()">×</button></div><div class="popup-body"><h4 class="popup-name">${escapeHTML(c.name)}</h4><p class="popup-addr">${escapeHTML(c.address)}</p><div class="popup-row"><span class="popup-row-label">対応エリア</span><span class="popup-row-val">${c.areas.slice(0,3).map(escapeHTML).join(" / ")}${c.areas.length>3?" 他":""}</span></div><div class="popup-row"><span class="popup-row-label">電話</span><span class="popup-row-val">${escapeHTML(c.phone||"—")}</span></div><div class="popup-row"><span class="popup-row-label">対応内容</span><span class="popup-row-val">${c.types.map(escapeHTML).join(" / ")}</span></div>${rating}<div class="popup-actions"><button class="popup-btn" data-action="detail" data-id="${c.id}">詳細を見る</button><button class="popup-btn primary" data-action="contact" data-id="${c.id}">問い合わせ</button></div></div></div>`;
-}
-function bindPopupActions(id){document.querySelectorAll(".leaflet-popup button[data-action]").forEach(btn=>{btn.onclick=()=>{if(btn.dataset.action==="detail")openDetail(id);if(btn.dataset.action==="contact")openContactFlow(id);};});}
-
-function renderList(list){
-  const grid=document.getElementById("listGrid");
-  const notice=document.getElementById("areaNotice");
-  if(list.length===0){
-    grid.innerHTML=`<div class="no-result"><div class="big">該当する業者が見つかりませんでした</div><div style="margin-top:6px">検索条件を変えるか、運営にご相談ください。</div><div style="margin-top:14px"><button class="btn btn-outline btn-sm" onclick="clearFilters()">条件をリセット</button></div></div>`;
-    notice.innerHTML=state.pref?`<div class="area-notice">⚠️ 現在、<strong>${escapeHTML(state.pref)}</strong>は Passiv Blind 施工対応業者が未登録です。運営（OK-DEPOT / Air Labo）が代理でご紹介可能です。</div>`:"";
-  }else{
-    notice.innerHTML="";
-    grid.innerHTML=list.map(c=>{
-      const photoStyle=c.imageUrl?`background-image:url(${JSON.stringify(escapeHTML(c.imageUrl))});background-size:cover;background-position:center;`:"";
-      const photoInner=c.imageUrl?"":'<div class="card-ph-img"></div>';
-      return `<article class="card" onclick="openDetail('${c.id}')"><div class="card-photo" style="${photoStyle}">${photoInner}<span class="card-badge ${c.hasCases?"":"none"}">${c.hasCases?"施工実績あり":"未登録"}</span></div><div class="card-body"><div class="card-pref">${escapeHTML(c.pref)}</div><h3 class="card-name">${escapeHTML(c.name)}</h3><p class="card-addr">${escapeHTML(c.address)}</p>${c.rating>0?`<div class="card-rating"><span class="stars">★</span> ${c.rating.toFixed(1)} <span style="color:var(--text-light)">/ ${c.reviewCount}件</span></div>`:""}<div class="card-tags">${c.types.map(t=>`<span class="card-tag">${escapeHTML(t)}</span>`).join("")}</div></div></article>`;
-    }).join("");
-  }
-  document.getElementById("listCount").textContent=list.length;
-  document.getElementById("visibleCount").textContent=list.length;
-  document.getElementById("totalCount").textContent=contractors.length;
-}
-
-function applyFilters(){
-  let list=contractors.slice();
-  if(state.search){const q=state.search.toLowerCase();list=list.filter(c=>c.name.toLowerCase().includes(q)||c.pref.toLowerCase().includes(q)||c.address.toLowerCase().includes(q)||c.areas.join(" ").toLowerCase().includes(q));}
-  if(state.pref)list=list.filter(c=>c.pref===state.pref);
-  if(state.types.size>0)list=list.filter(c=>[...state.types].every(t=>c.types.includes(t)));
-  if(state.status==="has")list=list.filter(c=>c.hasCases);
-  if(state.status==="none")list=list.filter(c=>!c.hasCases);
-  if(state.sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"ja"));
-  if(state.sort==="rating")list.sort((a,b)=>(b.rating||0)-(a.rating||0));
-  if(state.sort==="cases")list.sort((a,b)=>(b.cases||0)-(a.cases||0));
-  renderMarkers(list);renderList(list);
-  const cnt=(state.pref?1:0)+state.types.size+(state.status?1:0)+(state.search?1:0);
-  const el=document.getElementById("activeFilterCount");
-  el.style.display=cnt>0?"":"none";el.textContent=cnt;
-}
-
-function clearFilters(){
-  state.search="";state.pref="";state.types.clear();state.status="";
-  document.getElementById("searchInput").value="";
-  document.getElementById("filterPref").value="";
-  document.getElementById("filterType").value="";
-  document.querySelectorAll(".chip.active").forEach(c=>c.classList.remove("active"));
-  applyFilters();
-}
-function resetView(){map.setView([37.5,137.5],5);}
-function quickSearch(pref){
-  state.pref=pref;
-  document.getElementById("filterPref").value=pref;
-  applyFilters();
-  const el=document.getElementById("map-section");
-  if(el){const y=el.getBoundingClientRect().top+window.pageYOffset-72;window.scrollTo({top:y,behavior:"smooth"});}
-}
-
-function populatePrefectures(){
-  const prefs=[...new Set(contractors.map(c=>c.pref))].sort();
-  const sel=document.getElementById("filterPref");
-  sel.innerHTML='<option value="">エリアを選択</option>'+prefs.map(p=>`<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join("");
-}
-
-function updateStats(){
-  const total=contractors.length;
-  const prefs=new Set(contractors.map(c=>c.pref)).size;
-  const cases=contractors.reduce((s,c)=>s+(c.cases||0),0);
-  document.getElementById("stat-total").textContent=total;
-  document.getElementById("stat-prefs").textContent=prefs;
-  document.getElementById("stat-cases").textContent=cases>=100?Math.floor(cases/100)*100+"+":cases;
-}
-
-/* Detail */
-function openDetail(id){
-  const c=contractors.find(x=>x.id===id);if(!c)return;
-  document.getElementById("detailPref").textContent=c.pref;
-  document.getElementById("detailName").textContent=c.name;
-  document.getElementById("detailBody").innerHTML=buildDetailHTML(c);
-  openModal("detailModal");
-  const form=document.getElementById("reviewForm");if(form)form.onsubmit=e=>{e.preventDefault();submitReview(id);};
-  bindStarInput();
-}
-function buildDetailHTML(c){
-  const rating=c.rating>0?`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="color:#E6B800;font-size:17px">${"★".repeat(Math.round(c.rating))}${"☆".repeat(5-Math.round(c.rating))}</span><strong>${c.rating.toFixed(1)}</strong><span style="color:var(--c-text-mute);font-size:12px">${c.reviewCount}件のレビュー</span></div>`:`<div style="color:var(--c-text-mute);font-size:13px;margin-bottom:12px">レビュー未登録</div>`;
-  const thumbs=c.hasCases?Array.from({length:Math.min(6,c.cases)},(_,i)=>`<div class="case-thumb placeholder">Case ${i+1}</div>`).join(""):`<div style="color:var(--c-text-mute);font-size:12px">施工事例は未登録です。</div>`;
-  const reviews=c.reviews&&c.reviews.length>0?c.reviews.map(r=>`<div class="review-item"><div class="review-head"><div><span class="review-author">${escapeHTML(r.author)}</span>&nbsp;<span class="review-stars">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</span></div><span class="review-date">${escapeHTML(r.date)}</span></div><p class="review-body">${escapeHTML(r.body)}</p></div>`).join(""):`<div style="color:var(--c-text-mute);font-size:12px;padding:8px 0">まだレビューがありません。</div>`;
-  const photoStyle=c.imageUrl?`background-image:url(${JSON.stringify(c.imageUrl)});background-size:cover;background-position:center;`:"";
-  const photoInner=c.imageUrl?"":`<div class="detail-photo-placeholder">Passiv Blind · ${escapeHTML(c.pref)}</div>`;
-  return`<div class="detail-photo" style="${photoStyle}">${photoInner}</div>${rating}<p style="margin:0 0 14px;font-size:13.5px;line-height:1.85;color:var(--c-text-sub)">${escapeHTML(c.comment||"")}</p><dl class="detail-info-grid"><dt>所在地</dt><dd>${escapeHTML(c.address)}</dd><dt>対応エリア</dt><dd>${c.areas.map(escapeHTML).join("、")}</dd><dt>対応内容</dt><dd>${c.types.map(escapeHTML).join(" / ")}</dd><dt>電話</dt><dd><a href="tel:${escapeHTML(c.phone||"")}">${escapeHTML(c.phone||"—")}</a></dd><dt>メール</dt><dd>${c.email?`<a href="mailto:${escapeHTML(c.email)}">${escapeHTML(c.email)}</a>`:"—"}</dd><dt>Web</dt><dd>${c.website?`<a href="${escapeHTML(c.website)}" target="_blank" rel="noopener">${escapeHTML(c.website)}</a>`:"—"}</dd><dt>施工実績</dt><dd>${c.hasCases?`<strong>${c.cases||0}</strong> 件`:"未登録"}</dd></dl><div class="detail-cases"><h4>施工事例</h4><div class="case-grid">${thumbs}</div></div><div class="detail-cases" style="margin-top:16px"><h4>レビュー</h4><div class="review-list">${reviews}</div><form class="review-form" id="reviewForm"><div style="font-size:12.5px;font-weight:700;margin-bottom:4px">レビューを投稿</div><div class="star-input" id="starInput" data-val="0">${[1,2,3,4,5].map(n=>`<button type="button" data-val="${n}">★</button>`).join("")}</div><input type="text" name="author" placeholder="お名前（イニシャル可）" required style="padding:9px 12px;border:1px solid var(--c-line-mid);border-radius:var(--r-md);width:100%;margin-bottom:7px;font-size:13px"><textarea name="body" placeholder="感想をお聞かせください" required style="padding:9px 12px;border:1px solid var(--c-line-mid);border-radius:var(--r-md);width:100%;font-family:inherit;font-size:13px;min-height:64px;resize:vertical"></textarea><div style="margin-top:8px;text-align:right"><button type="submit" class="btn btn-dark btn-sm">投稿する</button></div></form></div><div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--c-line)"><a class="btn btn-outline" href="tel:${escapeHTML(c.phone||"")}" style="flex:1">電話する</a><button class="btn btn-dark" onclick="openContactFlow('${c.id}')" style="flex:1">問い合わせ</button></div>`;
-}
-function bindStarInput(){const si=document.getElementById("starInput");if(!si)return;si.querySelectorAll("button").forEach(btn=>{btn.onclick=()=>{const v=+btn.dataset.val;si.dataset.val=v;si.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i<v));};});}
-function submitReview(id){const form=document.getElementById("reviewForm");const si=document.getElementById("starInput");const stars=+(si.dataset.val||0);if(stars===0){alert("評価（★）を選択してください");return;}const author=form.author.value.trim();const body=form.body.value.trim();if(!author||!body)return;const c=contractors.find(x=>x.id===id);if(!c)return;c.reviews=c.reviews||[];c.reviews.unshift({author,stars,body,date:new Date().toISOString().slice(0,10)});const total=c.reviews.reduce((s,r)=>s+r.stars,0);c.rating=+(total/c.reviews.length).toFixed(2);c.reviewCount=c.reviews.length;saveData(contractors);openDetail(id);applyFilters();}
-function openContactFlow(id){const c=contractors.find(x=>x.id===id);if(!c)return;const subject=encodeURIComponent(`[Passiv Blind 施工お問い合わせ] ${c.name}`);const body=encodeURIComponent(`${c.name} 御中\n\n貴社に Passiv Blind の施工についてお問い合わせいたします。\n\n■物件所在地：\n■物件種別（新築 / リフォーム）：\n■ご希望取付面：\n■ご希望時期：\n\n施工業者マップ経由 / OK-DEPOT 提供`);const mail=c.email?`mailto:${c.email}?subject=${subject}&body=${body}`:null;if(mail)window.location.href=mail;else alert("この業者はメールアドレスが未登録です。電話からお問い合わせください。");}
-
-/* 登録 */
-function openRegisterModal(){document.getElementById("registerForm").reset();document.getElementById("registerMsg").className="form-msg";openModal("registerModal");}
-async function submitRegister(){
-  const form=document.getElementById("registerForm");const msg=document.getElementById("registerMsg");const btn=document.getElementById("registerSubmit");
-  const name=form.name.value.trim();const address=form.address.value.trim();const areas=form.areas.value.split(",").map(s=>s.trim()).filter(Boolean);const types=[...form.querySelectorAll('input[name="types"]:checked')].map(i=>i.value);const imageUrl=form.imageUrl.value.trim();
-  if(!name||!address||areas.length===0){msg.className="form-msg ng";msg.textContent="会社名・住所・対応エリアは必須です。";return;}
-  btn.innerHTML='<span class="spinner"></span> 住所を解決中...';btn.disabled=true;
-  try{
-    const geo=await geocode(address);
-    if(!geo){msg.className="form-msg ng";msg.innerHTML="住所から緯度経度を取得できませんでした。<br>ハイフン表記（例: 東京都江東区森下1-9-9）でお試しください。";btn.innerHTML="登録する";btn.disabled=false;return;}
-    const pref=extractPref(address)||(areas[0]||"不明");
-    contractors.push({id:"c"+Date.now().toString().slice(-6),name,address,pref,lat:geo.lat,lng:geo.lng,areas,types,phone:form.phone.value.trim(),email:form.email.value.trim(),website:form.website.value.trim(),imageUrl,hasCases:form.hasCases.checked,cases:form.hasCases.checked?1:0,rating:0,reviewCount:0,reviews:[],comment:form.comment.value.trim()});
-    saveData(contractors);populatePrefectures();updateStats();applyFilters();
-    msg.className="form-msg ok";msg.textContent=`「${name}」を登録しました。`;btn.innerHTML="登録する";btn.disabled=false;
-    setTimeout(()=>{closeModal("registerModal");map.flyTo([geo.lat,geo.lng],11,{duration:1.2});},1200);
-  }catch(e){msg.className="form-msg ng";msg.textContent="登録中にエラーが発生しました。";btn.innerHTML="登録する";btn.disabled=false;}
-}
-
-/* Geocoding（国土地理院 → Nominatim 多段フォールバック） */
-async function geocode(address){const vs=makeAddressVariations(address);for(const a of vs){const r=await tryGSI(a);if(r)return r;}for(const a of vs){const r=await tryNominatim(a);if(r)return r;await new Promise(res=>setTimeout(res,1100));}const broad=address.match(/^(.+?(?:都|道|府|県).+?(?:市|区|町|村))/);if(broad){const r=await tryGSI(broad[1]);if(r)return r;}return null;}
-async function tryGSI(a){try{const r=await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(a)}`);if(!r.ok)return null;const d=await r.json();if(Array.isArray(d)&&d[0]?.geometry?.coordinates){const[lng,lat]=d[0].geometry.coordinates;return{lat,lng};}return null;}catch(e){return null;}}
-async function tryNominatim(a){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=jp&q=${encodeURIComponent(a)}`,{headers:{"Accept-Language":"ja"}});if(!r.ok)return null;const d=await r.json();if(d&&d[0])return{lat:+d[0].lat,lng:+d[0].lon};return null;}catch(e){return null;}}
-function makeAddressVariations(addr){const list=[];const seen=new Set();const add=s=>{if(s&&!seen.has(s)){seen.add(s);list.push(s);}};const t=addr.trim();add(t);const n=normalizeJapaneseAddress(t);add(n);add(n.replace(/丁目/g,"-").replace(/番地/g,"-").replace(/番/g,"-").replace(/号(室\d+)?/g,"").replace(/-+/g,"-").replace(/-+$/,""));add(n.replace(/番地/g,"-").replace(/番/g,"-").replace(/号(室\d+)?/g,"").replace(/-+/g,"-").replace(/-+$/,""));return list;}
-function normalizeJapaneseAddress(s){s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));const kd={"〇":0,"零":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};const ki=str=>{if(str.length===1&&str in kd)return kd[str];if(str==="十")return 10;let m;if((m=str.match(/^十([〇零一二三四五六七八九])$/)))return 10+kd[m[1]];if((m=str.match(/^([〇零一二三四五六七八九])十$/)))return kd[m[1]]*10;if((m=str.match(/^([〇零一二三四五六七八九])十([〇零一二三四五六七八九])$/)))return kd[m[1]]*10+kd[m[2]];return null;};return s.replace(/([〇零一二三四五六七八九十]+)(丁目|番地|番|号)/g,(m,num,suf)=>{const n=ki(num);return n!==null?n+suf:m;});}
-function extractPref(a){const m=a.match(/(北海道|青森県|岩手県|宮城県|秋田県|山形県|福島県|茨城県|栃木県|群馬県|埼玉県|千葉県|東京都|神奈川県|新潟県|富山県|石川県|福井県|山梨県|長野県|岐阜県|静岡県|愛知県|三重県|滋賀県|京都府|大阪府|兵庫県|奈良県|和歌山県|鳥取県|島根県|岡山県|広島県|山口県|徳島県|香川県|愛媛県|高知県|福岡県|佐賀県|長崎県|熊本県|大分県|宮崎県|鹿児島県|沖縄県)/);return m?m[0]:null;}
-
-/* モーダル */
-function openModal(id){document.getElementById(id).classList.add("open");document.body.style.overflow="hidden";}
-function closeModal(id){document.getElementById(id).classList.remove("open");document.body.style.overflow="";}
-document.querySelectorAll(".modal-backdrop").forEach(el=>{el.addEventListener("click",e=>{if(e.target===el)closeModal(el.id);});});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.open").forEach(el=>closeModal(el.id));});
-
-function escapeHTML(s){if(s==null)return"";return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
-
-/* イベント */
-document.getElementById("searchInput").addEventListener("input",e=>{state.search=e.target.value;applyFilters();});
-document.getElementById("filterPref").addEventListener("change",e=>{state.pref=e.target.value;applyFilters();});
-document.getElementById("filterType").addEventListener("change",e=>{
-  const v=e.target.value;state.types.clear();if(v)state.types.add(v);applyFilters();
-});
-document.getElementById("typeChips").addEventListener("click",e=>{
-  const btn=e.target.closest(".chip");if(!btn)return;
-  const t=btn.dataset.type;if(state.types.has(t))state.types.delete(t);else state.types.add(t);
-  btn.classList.toggle("active");applyFilters();
-});
-document.getElementById("statusChips").addEventListener("click",e=>{
-  const btn=e.target.closest(".chip");if(!btn)return;
-  const s=btn.dataset.status;if(state.status===s){state.status="";btn.classList.remove("active");}
-  else{state.status=s;document.querySelectorAll("#statusChips .chip").forEach(c=>c.classList.remove("active"));btn.classList.add("active");}
-  applyFilters();
-});
-document.getElementById("toggleFilter").addEventListener("click",e=>{
-  document.getElementById("filterPanel").classList.toggle("open");
-  e.currentTarget.classList.toggle("active");
-});
-document.querySelectorAll(".sort-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".sort-btn").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");state.sort=btn.dataset.sort;applyFilters();
-  });
-});
+const S = {
+  all: [], sample: false,
+  q: "", pref: "", types: new Set(), hasCases: false,
+  sort: "auto", me: null, selected: null,
+};
+const $ = id => document.getElementById(id);
+const ICON = {
+  tel:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  mail:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>',
+  map:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  more:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>',
+  web:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>',
+  copy:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+};
 
 /* =====================================================
-   Hero Slideshow
-   ===================================================== */
-const SLIDE_IMAGES = [
-  "hero.jpg",    // ← GitHubにある画像ファイル名をここに並べるだけ
-  "photo2.jpg",
-  "photo3.jpg",
-];
-const SLIDE_INTERVAL = 5000; // 切り替え間隔（ミリ秒）。5000 = 5秒
-
-(function initSlideshow() {
-  const container = document.getElementById("heroSlides");
-  const dotsWrap  = document.getElementById("slideDots");
-  if (!container) return;
-  const multi = SLIDE_IMAGES.length > 1;
-
-  // スライド要素を生成
-  const slides = SLIDE_IMAGES.map((src, i) => {
-    const el = document.createElement("div");
-    el.className = "hero-slide" + (i === 0 ? " active zooming" : "");
-    el.style.cssText = "background-image:url('" + src + "');background-size:cover;background-position:center 30%;";
-    container.appendChild(el);
-    return el;
+   検索・絞り込み
+===================================================== */
+function origin(){
+  if (S.me) return [S.me.lat, S.me.lng];
+  if (S.pref && PB_PREF_CENTER[S.pref]) return PB_PREF_CENTER[S.pref];
+  return null;
+}
+function withDistance(list){
+  const o = origin();
+  return list.map(c => ({ c, km: o && c.lat != null ? pbDistanceKm(o, [c.lat, c.lng]) : null }));
+}
+/* 「京都」「東京」のような県名は県として探す（「京都」で東京都が出ないように） */
+function prefOfWord(w){
+  return PB_PREFS.find(p => p === w || (p !== "北海道" && p.replace(/[都府県]$/, "") === w)) || "";
+}
+function matchText(c, q){
+  const hay = [c.name, c.address, c.comment, c.types.join(" ")].join(" ").toLowerCase();
+  return q.toLowerCase().split(/[\s　]+/).filter(Boolean).every(w => {
+    const p = prefOfWord(w);
+    if (p) return c.pref === p || c.areas.includes(p) || c.name.includes(w);
+    return hay.includes(w) || c.areas.some(a => a.includes(w));
   });
-
-  // ドット生成
-  const dots = SLIDE_IMAGES.map((_, i) => {
-    if (!multi) return null;
-    const btn = document.createElement("button");
-    btn.className = "slide-dot" + (i === 0 ? " active" : "");
-    btn.addEventListener("click", () => goTo(i));
-    dotsWrap.appendChild(btn);
-    return btn;
-  });
-
-  let current = 0, timer;
-
-  function goTo(idx) {
-    slides[current].classList.remove("active");
-    if (dots[current]) dots[current].classList.remove("active");
-    current = (idx + SLIDE_IMAGES.length) % SLIDE_IMAGES.length;
-    slides[current].classList.add("active");
-    slides[current].classList.remove("zooming");
-    void slides[current].offsetWidth; // reflow
-    slides[current].classList.add("zooming");
-    if (dots[current]) dots[current].classList.add("active");
+}
+function filtered(){
+  let list = S.all.filter(c => !c.hidden);
+  if (S.q) list = list.filter(c => matchText(c, S.q));
+  if (S.types.size) list = list.filter(c => [...S.types].every(t => c.types.includes(t)));
+  if (S.hasCases) list = list.filter(c => c.cases > 0);
+  const base = list;
+  if (S.pref) list = list.filter(c => c.pref === S.pref || c.areas.includes(S.pref));
+  const rows = withDistance(list);
+  const sort = S.sort === "auto" ? (origin() ? "near" : "cases") : S.sort;
+  const byName = (a, b) => a.c.name.localeCompare(b.c.name, "ja");
+  if (sort === "near") rows.sort((a, b) =>
+      (S.pref && !S.me ? (b.c.pref === S.pref) - (a.c.pref === S.pref) : 0)
+      || ((a.km ?? 1e9) - (b.km ?? 1e9)) || byName(a, b));
+  else if (sort === "cases") rows.sort((a, b) => (b.c.cases - a.c.cases) || byName(a, b));
+  else rows.sort(byName);
+  /* 該当なしのとき：ほかの条件はそのままで、近い施工店を3件 */
+  let nearby = [];
+  if (!rows.length && S.pref) {
+    nearby = withDistance(base).filter(r => r.km != null).sort((a, b) => a.km - b.km).slice(0, 3);
   }
+  return { rows, nearby };
+}
 
-  function next() { goTo(current + 1); }
+/* =====================================================
+   描画：リスト
+===================================================== */
+function fmtKm(km){ return km == null ? "" : km < 1 ? "1km未満" : km < 10 ? "約" + km.toFixed(1) + "km" : "約" + Math.round(km) + "km"; }
+function cityOf(c){
+  const m = c.address.replace(c.pref, "").match(/^(.+?[市区町村郡])/);
+  return c.pref + (m ? m[1] : "");
+}
+function telHref(c){ return "tel:" + c.phone.replace(/[^\d+]/g, ""); }
+function mapsUrl(c){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.address || c.name); }
+function mailUrl(c){
+  if (!c.email) return "";
+  const sub = "[Passiv Blind 施工のご相談] " + c.name + " 御中";
+  const body = c.name + " 御中\n\n外付けブラインド Passiv Blind の施工についてご相談です。\n\n■物件の所在地：\n■新築 / リフォーム：\n■取付予定の窓（面・数）：\n■ご希望の時期：\n\n（Passiv Blind 施工店マップより）";
+  return "mailto:" + c.email + "?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body);
+}
+function cardHTML(r){
+  const c = r.c;
+  const areaTags = c.areas.slice(0, 6).map(a => `<span class="tag${a === S.pref ? " hit" : ""}">${pbEsc(a)}</span>`).join("")
+    + (c.areas.length > 6 ? `<span class="tag">他${c.areas.length - 6}</span>` : "");
+  const mail = mailUrl(c);
+  const where = S.pref && c.pref !== S.pref && c.areas.includes(S.pref) ? `<div class="area-line"><b>${pbEsc(S.pref)}</b> も対応エリアです</div>` : "";
+  return `<article class="card${S.selected === c.id ? " sel" : ""}" id="card-${pbEsc(c.id)}" data-id="${pbEsc(c.id)}">
+    <div class="card-head">
+      <h3 class="card-name">${pbEsc(c.name)}</h3>
+      ${c.cases > 0 ? `<span class="badge">実績 ${c.cases}件</span>` : `<span class="badge none">実績未登録</span>`}
+    </div>
+    <div class="meta"><span>${pbEsc(cityOf(c))}</span>${r.km != null ? `<span class="dist">${S.me ? "現在地から" : ""}${fmtKm(r.km)}</span>` : ""}</div>
+    ${where}
+    <div class="tag-row" aria-label="対応エリア">${areaTags}</div>
+    ${c.types.length ? `<div class="tag-row" aria-label="対応内容">${c.types.map(t => `<span class="tag${S.types.has(t) ? " hit" : ""}">${pbEsc(t)}</span>`).join("")}</div>` : ""}
+    <div class="actions">
+      <a class="act main" ${c.phone ? `href="${pbEsc(telHref(c))}"` : 'aria-disabled="true"'}>${ICON.tel}電話</a>
+      <a class="act" ${mail ? `href="${pbEsc(mail)}"` : 'aria-disabled="true"'}>${ICON.mail}メール</a>
+      <button class="act" type="button" data-act="map">${ICON.map}地図</button>
+      <button class="act" type="button" data-act="detail">${ICON.more}詳細</button>
+    </div>
+  </article>`;
+}
+function anyFilter(excludePref){
+  return !!(S.q || S.types.size || S.hasCases || (!excludePref && S.pref));
+}
+function renderList(res){
+  const { rows, nearby } = res;
+  let html;
+  if (!rows.length) {
+    const subj = "[Passiv Blind] 施工店のご紹介について" + (S.pref ? "（" + S.pref + "）" : "");
+    const contact = `<a class="btn-line" href="mailto:${PB_CONFIG.CONTACT_EMAIL}?subject=${encodeURIComponent(subj)}">${ICON.mail}エアラボに相談する</a>`;
+    html = S.pref
+      ? `<div class="empty"><b>${pbEsc(S.pref)}</b> に対応する施工店は、まだ登録がありません${anyFilter(true) ? "（絞り込み中）" : ""}。<br>エアラボ（OK-DEPOT）からご紹介できる場合があります。<div>${contact}</div></div>`
+      : `<div class="empty">条件に合う施工店が見つかりませんでした。<div><button class="btn-line" type="button" data-act="reset">条件をすべて外す</button></div></div>`;
+    if (nearby.length) html += `<div class="sub-head">${pbEsc(S.pref)} から近い施工店</div>` + nearby.map(cardHTML).join("");
+  } else html = rows.map(cardHTML).join("");
+  $("list").innerHTML = html;
+  $("list").scrollTop = 0;
+}
+function renderCount(res){
+  const n = res.rows.length;
+  const total = S.all.filter(c => !c.hidden).length;
+  const scope = S.me ? "現在地から近い順" : S.pref ? S.pref + "に対応" : "全国";
+  $("count").innerHTML = `<b>${n}</b> 件 <span style="font-size:12.5px">／${pbEsc(scope)}${n !== total ? `（全${total}件）` : ""}</span>`;
+}
 
-  if (multi) {
-    timer = setInterval(next, SLIDE_INTERVAL);
-    const hero = document.getElementById("hero");
-    if (hero) {
-      hero.addEventListener("mouseenter", () => clearInterval(timer));
-      hero.addEventListener("mouseleave", () => { timer = setInterval(next, SLIDE_INTERVAL); });
+/* =====================================================
+   地図
+===================================================== */
+let map = null, layer, meMarker;
+const markers = new Map();
+function pinIcon(c){
+  const sel = S.selected === c.id;
+  const col = sel ? "#C0392B" : c.cases > 0 ? "#5C3D2E" : "#A49C90";
+  return L.divIcon({
+    className: "pin",
+    html: `<svg viewBox="0 0 28 36"><path d="M14 35C14 35 26 22 26 14A12 12 0 0 0 2 14C2 22 14 35 14 35Z" fill="${col}" stroke="#fff" stroke-width="1.6"/><circle cx="14" cy="14" r="4.2" fill="#fff"/></svg>`,
+    iconSize: sel ? [34, 44] : [26, 34], iconAnchor: sel ? [17, 43] : [13, 33], popupAnchor: [0, -32],
+  });
+}
+function popupHTML(c){
+  const tel = c.phone ? `<a class="main" href="${pbEsc(telHref(c))}">電話</a>` : "";
+  return `<div class="pop-name">${pbEsc(c.name)}</div><div class="pop-addr">${pbEsc(c.address)}${c.rough ? "（位置はおおよそ）" : ""}</div>
+    <div class="pop-btns">${tel}<button type="button" data-pop="detail" data-id="${pbEsc(c.id)}">詳細</button><button type="button" data-pop="list" data-id="${pbEsc(c.id)}">リストで見る</button></div>`;
+}
+function initMap(){
+  map = L.map("map", { zoomControl: true }).setView([37.5, 137.5], 5);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: "abcd", maxZoom: 19,
+  }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  $("map").addEventListener("click", e => {
+    const b = e.target.closest("[data-pop]"); if (!b) return;
+    if (b.dataset.pop === "detail") openDetail(b.dataset.id);
+    if (b.dataset.pop === "list") showInList(b.dataset.id);
+  });
+}
+function shownRows(res){ return res.rows.length ? res.rows : res.nearby; }
+function renderMarkers(res){
+  if (!map) return;
+  layer.clearLayers(); markers.clear();
+  shownRows(res).forEach(({ c }) => {
+    if (c.lat == null) return;
+    const m = L.marker([c.lat, c.lng], { icon: pinIcon(c), zIndexOffset: S.selected === c.id ? 1000 : 0, title: c.name });
+    m.bindPopup(popupHTML(c), { maxWidth: 290 });
+    m.on("click", () => select(c.id, false));
+    m.addTo(layer); markers.set(c.id, m);
+  });
+}
+let fitTimer;
+function fitMap(res){
+  if (!map) return;
+  const pts = shownRows(res).filter(r => r.c.lat != null).map(r => [r.c.lat, r.c.lng]);
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => {
+    map.invalidateSize();
+    if (S.me) { /* 現在地と近い5件が入るように */
+      const near = pts.slice(0, 5); near.push([S.me.lat, S.me.lng]);
+      if (near.length === 1) map.setView(near[0], 11); else map.fitBounds(near, { padding: [40, 40], maxZoom: 12 });
+      return;
     }
+    if (!pts.length) { map.setView(S.pref && PB_PREF_CENTER[S.pref] ? PB_PREF_CENTER[S.pref] : [37.5, 137.5], S.pref ? 8 : 5); return; }
+    if (pts.length === 1) { map.setView(pts[0], 10); return; }
+    map.fitBounds(pts, { padding: [40, 40], maxZoom: 11 });
+  }, 60);
+}
+
+/* =====================================================
+   選択・詳細
+===================================================== */
+function byId(id){ return S.all.find(c => c.id === id); }
+function select(id, fly){
+  const prev = S.selected; S.selected = id;
+  [prev, id].forEach(x => {
+    if (!x) return;
+    const m = markers.get(x), c = byId(x);
+    if (m && c) { m.setIcon(pinIcon(c)); m.setZIndexOffset(S.selected === x ? 1000 : 0); }
+    const card = document.getElementById("card-" + x); if (card) card.classList.toggle("sel", S.selected === x);
+  });
+  const c = byId(id), m = markers.get(id);
+  if (fly && map && c && m) { map.setView([c.lat, c.lng], Math.max(map.getZoom(), 11)); m.openPopup(); }
+}
+function showOnMap(id){
+  if (!map) return toast("地図を表示できません");
+  setView("map");
+  setTimeout(() => { map.invalidateSize(); select(id, true); }, 80);
+}
+function showInList(id){
+  if (map) map.closePopup();
+  setView("list"); select(id, false);
+  const el = document.getElementById("card-" + id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function openDetail(id){
+  const c = byId(id); if (!c) return;
+  const tel = c.phone ? `<a class="act main" href="${pbEsc(telHref(c))}">${ICON.tel}電話する</a>` : `<a class="act" aria-disabled="true">${ICON.tel}電話なし</a>`;
+  const mail = mailUrl(c), web = pbSafeUrl(c.website), img = pbSafeUrl(c.imageUrl);
+  $("sheetBody").innerHTML = `
+    <div class="sheet-head"><h2 id="sheetName">${pbEsc(c.name)}</h2><button class="close-x" type="button" data-act="close" aria-label="閉じる">×</button></div>
+    ${img ? `<img class="sheet-photo" src="${pbEsc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+    ${c.comment ? `<p class="comment">${pbEsc(c.comment)}</p>` : ""}
+    <dl class="info">
+      <dt>所在地</dt><dd>${pbEsc(c.address || "—")}</dd>
+      <dt>対応エリア</dt><dd>${c.areas.map(pbEsc).join("、") || "—"}</dd>
+      <dt>対応内容</dt><dd>${c.types.map(pbEsc).join(" / ") || "—"}</dd>
+      <dt>電話</dt><dd>${pbEsc(c.phone || "—")}</dd>
+      <dt>メール</dt><dd>${pbEsc(c.email || "—")}</dd>
+      <dt>Web</dt><dd>${web ? `<a href="${pbEsc(web)}" target="_blank" rel="noopener">${pbEsc(web.replace(/^https?:\/\//, ""))}</a>` : "—"}</dd>
+      <dt>施工実績</dt><dd>${c.cases > 0 ? c.cases + " 件" : "未登録"}</dd>
+    </dl>
+    <div class="actions">
+      ${tel}
+      <a class="act" ${mail ? `href="${pbEsc(mail)}"` : 'aria-disabled="true"'}>${ICON.mail}メールで相談</a>
+      <a class="act" href="${pbEsc(mapsUrl(c))}" target="_blank" rel="noopener">${ICON.map}Googleマップ</a>
+      <button class="act" type="button" data-act="copy" data-id="${pbEsc(c.id)}">${ICON.copy}情報をコピー</button>
+      ${web ? `<a class="act" href="${pbEsc(web)}" target="_blank" rel="noopener" style="grid-column:1/-1">${ICON.web}Webサイトを開く</a>` : ""}
+    </div>
+    ${S.sample ? `<div class="note-s">※ 見本のデータです。電話・メールはつながりません。</div>` : ""}`;
+  const bg = $("sheetBg"); bg.classList.add("open"); bg.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  select(id, false);
+}
+function closeDetail(){
+  const bg = $("sheetBg"); bg.classList.remove("open"); bg.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+async function copyInfo(id){
+  const c = byId(id); if (!c) return;
+  const text = [c.name, c.address && "所在地：" + c.address, c.phone && "電話：" + c.phone, c.email && "メール：" + c.email,
+    pbSafeUrl(c.website) && "Web：" + c.website, c.areas.length && "対応エリア：" + c.areas.join("、")].filter(Boolean).join("\n");
+  try { await navigator.clipboard.writeText(text); toast("コピーしました"); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("コピーしました"); } catch (e2) { toast("コピーできませんでした"); }
+    ta.remove();
   }
+}
+let toastT;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* =====================================================
+   表示の切り替え・まとめて描画
+===================================================== */
+function setView(v){
+  document.body.dataset.view = v;
+  document.querySelectorAll(".view-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  if (v === "map" && map) setTimeout(() => map.invalidateSize(), 30);
+}
+function renderChips(){
+  $("chips").innerHTML = PB_TYPES.map(t => `<button class="chip" type="button" data-type="${t}" aria-pressed="${S.types.has(t)}">${t}</button>`).join("")
+    + `<button class="chip" type="button" data-has="1" aria-pressed="${S.hasCases}">施工実績あり</button>`
+    + (anyFilter() || S.me ? `<button class="chip chip-clear" type="button" data-act="reset">すべて解除</button>` : "");
+}
+function syncUrl(){
+  const p = new URLSearchParams();
+  if (S.pref) p.set("pref", S.pref);
+  if (S.q) p.set("q", S.q);
+  if (S.types.size) p.set("type", [...S.types].join(","));
+  const qs = p.toString();
+  try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "")); } catch (e) {}
+}
+function render(opts = {}){
+  const res = filtered();
+  renderCount(res); renderList(res); renderMarkers(res); renderChips();
+  if (opts.fit !== false) fitMap(res);
+  $("qClear").hidden = !S.q;
+  $("nearBtn").classList.toggle("on", !!S.me);
+  $("nearLbl").textContent = S.me ? "現在地 解除" : "現在地";
+  syncUrl();
+}
+
+/* =====================================================
+   現在地
+===================================================== */
+function clearMe(){ S.me = null; if (meMarker) { meMarker.remove(); meMarker = null; } }
+function toggleNear(){
+  if (S.me) { clearMe(); render(); return; }
+  if (!navigator.geolocation) { toast("この端末では現在地が使えません"); return; }
+  $("nearLbl").textContent = "取得中…";
+  navigator.geolocation.getCurrentPosition(pos => {
+    S.me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    S.pref = ""; $("pref").value = "";
+    if (S.sort === "name" || S.sort === "cases") { S.sort = "auto"; $("sort").value = "auto"; }
+    if (map) {
+      if (meMarker) meMarker.remove();
+      meMarker = L.marker([S.me.lat, S.me.lng], { icon: L.divIcon({ className: "", html: '<div class="me-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }), zIndexOffset: 2000, interactive: false }).addTo(map);
+    }
+    render();
+  }, err => {
+    $("nearLbl").textContent = "現在地";
+    toast(err.code === 1 ? "位置情報の利用が許可されていません" : "現在地を取得できませんでした");
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+}
+
+/* =====================================================
+   イベント
+===================================================== */
+function resetAll(){
+  S.q = ""; S.pref = ""; S.types.clear(); S.hasCases = false; clearMe();
+  $("q").value = ""; $("pref").value = "";
+  render();
+}
+function bindEvents(){
+  let qt;
+  $("q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); render(); }, 200); });
+  $("q").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+  $("qClear").addEventListener("click", () => { $("q").value = ""; S.q = ""; render(); $("q").focus(); });
+  $("pref").addEventListener("change", e => { S.pref = e.target.value; if (S.pref) clearMe(); render(); });
+  $("nearBtn").addEventListener("click", toggleNear);
+  $("sort").addEventListener("change", e => {
+    S.sort = e.target.value;
+    if (S.sort === "near" && !origin()) toast("都道府県か「現在地」を選ぶと近い順になります");
+    render({ fit: false });
+  });
+  document.querySelectorAll(".view-tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  $("chips").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.type) { const t = b.dataset.type; S.types.has(t) ? S.types.delete(t) : S.types.add(t); }
+    else if (b.dataset.has) S.hasCases = !S.hasCases;
+    else if (b.dataset.act === "reset") return resetAll();
+    render();
+  });
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (b && b.dataset.act === "reset") return resetAll();
+    const card = e.target.closest(".card"); if (!card) return;
+    const id = card.dataset.id;
+    if (b && b.dataset.act === "map") return showOnMap(id);
+    if (b && b.dataset.act === "detail") return openDetail(id);
+    if (!e.target.closest("a,button")) openDetail(id);
+  });
+  $("sheetBg").addEventListener("click", e => {
+    if (e.target === e.currentTarget) return closeDetail();
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "close") closeDetail();
+    if (b.dataset.act === "copy") copyInfo(b.dataset.id);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
+}
+
+/* =====================================================
+   起動
+===================================================== */
+function fillPrefSelect(){
+  const counts = {};
+  S.all.filter(c => !c.hidden).forEach(c => c.areas.forEach(a => counts[a] = (counts[a] || 0) + 1));
+  $("pref").innerHTML = `<option value="">都道府県（全国）</option>` + PB_REGIONS.map(([r, prefs]) =>
+    `<optgroup label="${r}">` + prefs.map(p => `<option value="${p}">${p}${counts[p] ? `（${counts[p]}）` : ""}</option>`).join("") + `</optgroup>`).join("");
+}
+function readUrl(){
+  const p = new URLSearchParams(location.search);
+  const pref = p.get("pref"); if (pref && PB_PREFS.includes(pref)) S.pref = pref;
+  const q = p.get("q"); if (q) S.q = q.trim();
+  const t = p.get("type"); if (t) t.split(",").forEach(x => PB_TYPES.includes(x) && S.types.add(x));
+}
+(async function init(){
+  const mailto = "mailto:" + PB_CONFIG.CONTACT_EMAIL;
+  $("footMail").href = mailto; $("footMail").textContent = PB_CONFIG.CONTACT_EMAIL;
+  $("listingLink").href = mailto + "?subject=" + encodeURIComponent("[Passiv Blind] 施工店マップへの掲載について")
+    + "&body=" + encodeURIComponent("会社名：\n所在地：\n対応エリア：\n電話：\nメール：\nWebサイト：\n対応内容（新築・リフォーム・法人・個人）：\n");
+  bindEvents(); readUrl(); renderChips();
+  $("q").value = S.q;
+  try { initMap(); }
+  catch (e) { map = null; document.querySelector(".map-pane").innerHTML = '<div class="empty" style="margin:16px">地図を表示できませんでした。リストからお探しください。</div>'; }
+  try {
+    const d = await pbLoadData();
+    S.all = d.contractors; S.sample = d.sample;
+    if (d.sample) $("notice").innerHTML = '<div class="banner sample">いま表示しているのは<b>見本のデータ</b>です（実在の会社ではありません）。電話・メールはつながりません。</div>';
+    if (d.updated) $("updated").textContent = "データ更新日：" + d.updated;
+  } catch (e) {
+    $("notice").innerHTML = `<div class="banner err">施工店のデータを読み込めませんでした。時間をおいて開き直してください。<br><small>${pbEsc(e.message)}</small></div>`;
+  }
+  fillPrefSelect(); $("pref").value = S.pref;
+  render();
+  /* 位置が入っていない業者は住所から探し、終わったら地図を更新 */
+  if (S.all.some(c => c.lat == null)) { await pbFillLocations(S.all); render({ fit: false }); }
 })();
-
-/* ナビ */
-document.querySelectorAll(".header-nav a").forEach(link => {
-  link.addEventListener("click", e => {
-    const href = link.getAttribute("href");
-    if (href && href.startsWith("#") && href.length > 1) {
-      e.preventDefault();
-      const target = document.querySelector(href);
-      if (target) { const y = target.getBoundingClientRect().top + window.pageYOffset - 72; window.scrollTo({ top: y, behavior: "smooth" }); }
-    } else if (href === "#") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-  });
-});
-const navObs = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const id = entry.target.id;
-      document.querySelectorAll(".header-nav a").forEach(l => l.classList.remove("active"));
-      const m = document.querySelector('.header-nav a[href="#' + id + '"]');
-      if (m) m.classList.add("active");
-    }
-  });
-}, { rootMargin: "-40% 0px -40% 0px" });
-["map-section", "list-section"].forEach(id => { const el = document.getElementById(id); if (el) navObs.observe(el); });
-window.addEventListener("scroll", () => {
-  if (window.scrollY < 200) {
-    document.querySelectorAll(".header-nav a").forEach(l => l.classList.remove("active"));
-    const h = document.querySelector('.header-nav a[href="#"]');
-    if (h) h.classList.add("active");
-  }
-}, { passive: true });
-
-/* Init */
-populatePrefectures();
-updateStats();
-applyFilters();
-
 </script>
 </body>
 </html>
