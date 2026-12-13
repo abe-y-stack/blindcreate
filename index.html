@@ -424,14 +424,18 @@ function fitMap(res){
   clearTimeout(fitTimer);
   fitTimer = setTimeout(() => {
     map.invalidateSize();
+    /* 地図の下側が画面の外にあるときは、見えている部分に施工店が入るように合わせる */
+    const r = $("map").getBoundingClientRect();
+    const hidden = Math.max(0, Math.min(r.bottom - window.innerHeight, r.height - 200));
+    const pad = { paddingTopLeft: [40, 40], paddingBottomRight: [40, 40 + hidden] };
     if (S.me) { /* 現在地と近い5件が入るように */
       const near = pts.slice(0, 5); near.push([S.me.lat, S.me.lng]);
-      if (near.length === 1) map.setView(near[0], 11); else map.fitBounds(near, { padding: [40, 40], maxZoom: 12 });
+      if (near.length === 1) map.setView(near[0], 11); else map.fitBounds(near, { ...pad, maxZoom: 12 });
       return;
     }
     if (!pts.length) { map.setView(S.pref && PB_PREF_CENTER[S.pref] ? PB_PREF_CENTER[S.pref] : [37.5, 137.5], S.pref ? 8 : 5); return; }
     if (pts.length === 1) { map.setView(pts[0], 10); return; }
-    map.fitBounds(pts, { padding: [40, 40], maxZoom: 11 });
+    map.fitBounds(pts, { ...pad, maxZoom: 11 });
   }, 60);
 }
 
