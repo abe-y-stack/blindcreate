@@ -1,8 +1,10 @@
 /* =====================================================
-   Passiv Blind 施工店マップ — データ読み込み（index.html と admin.html で共通）
+   Passiv Blind 施工店マップ — データ読み込み
    -----------------------------------------------------
    データの置き場所は CONFIG で切り替えます。
-   - SHEET_CSV_URL を入れると、Googleスプレッドシート（「ウェブに公開」→CSV）を読みます。
+   - SHEET_CSV_URL にGoogleスプレッドシートのアドレスを入れると、そのシートを読みます。
+     ふつうの共有リンク（…/edit#gid=0）でも、「ウェブに公開」のCSVのアドレスでも動きます。
+     シートは「リンクを知っている全員が閲覧可」か「ウェブに公開」にしておく必要があります。
    - 空のままなら、このフォルダの contractors.json を読みます。
    パスワードなどの秘密はこのファイルに書かないでください（公開リポジトリです）。
 ===================================================== */
@@ -110,12 +112,30 @@ function pbRowsToObjects(rows){
   });
 }
 
+/* スプレッドシートのアドレス → CSVで読めるアドレス */
+function pbSheetCsvUrl(url){
+  url = String(url || "").trim();
+  if (!url) return "";
+  if (/[?&]output=csv|tqx=out:csv/.test(url)) return url;          // すでにCSVのアドレス
+  if (/\/spreadsheets\/d\/e\//.test(url)){                          // 「ウェブに公開」のアドレス
+    const base = url.split(/[?#]/)[0].replace(/\/pub(html)?$/, "/pub");
+    const gid = (url.match(/[#?&]gid=(\d+)/) || [])[1];
+    return base + "?output=csv" + (gid ? "&gid=" + gid : "");
+  }
+  const id = (url.match(/\/spreadsheets\/d\/([\w-]+)/) || [])[1];   // ふつうの共有リンク
+  if (!id) return url;
+  const gid = (url.match(/[#?&]gid=(\d+)/) || [])[1] || "0";
+  return "https://docs.google.com/spreadsheets/d/" + id + "/gviz/tq?tqx=out:csv&headers=1&gid=" + gid;
+}
+
 /* データを読む → { contractors, sample, updated, source } */
 async function pbLoadData(){
   if (PB_CONFIG.SHEET_CSV_URL){
-    const res = await fetch(PB_CONFIG.SHEET_CSV_URL, { cache: "no-store" });
+    const res = await fetch(pbSheetCsvUrl(PB_CONFIG.SHEET_CSV_URL), { cache: "no-store" });
     if (!res.ok) throw new Error("スプレッドシートを読めませんでした（" + res.status + "）");
-    const list = pbRowsToObjects(pbParseCSV(await res.text())).map(pbNormalize).filter(c => c.name);
+    const text = await res.text();
+    if (/^\s*</.test(text)) throw new Error("スプレッドシートが公開されていないため読めませんでした");
+    const list = pbRowsToObjects(pbParseCSV(text)).map(pbNormalize).filter(c => c.name);
     return { contractors: list, sample: false, updated: "", source: "sheet" };
   }
   const res = await fetch(PB_CONFIG.JSON_URL, { cache: "no-cache" });
